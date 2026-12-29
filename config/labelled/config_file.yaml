@@ -1,0 +1,12 @@
+# Labelled outputs for verifier calibration (research document 2.5: negatives by defect injection from a correct
+# output). correct: true means a human accepted the output; false means it carries a named defect. Outputs are judged
+# after the executor's normalisation (code fences stripped), so a fenced file is not a defect here.
+items:
+  - {id: correct-1, correct: true, output: "services:\n  redis:\n    image: redis:7\n    restart: unless-stopped\n"}
+  - {id: correct-2, correct: true, output: "volumes:\n  redis-data:\n\nservices:\n  redis:\n    image: redis:7\n    volumes:\n      - redis-data:/data\n    restart: unless-stopped\n"}
+  - {id: correct-3, correct: true, output: "  redis:\n    image: redis:7\n"}
+  - {id: defect-no-image, correct: false, output: "services:\n  redis:\n    restart: unless-stopped\n"}
+  - {id: defect-bad-yaml, correct: false, output: "services:\n  redis:\n    image: [redis:7\n"}
+  - {id: defect-empty, correct: false, output: ""}
+  - {id: defect-unknown-key, correct: false, output: "services:\n  redis:\n    imgae: redis:7\n"}
+  - {id: defect-prose, correct: false, output: "Here is your compose file:\nservices:\n  redis:\n    image: redis:7\n"}

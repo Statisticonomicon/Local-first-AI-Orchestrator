@@ -1,0 +1,25 @@
+# Build 1: two RTX 3090 (GPU 0 and 1, NVLinked) and a smaller 12 GB card (GPU 2, model to be chosen), 64 GB RAM at
+# first. Until 14 September 2026 this profile was build1-3x3090 (a third 3090); the owner chose a 12 GB third card for
+# the always-on model. L2 becomes available at 128 GB RAM or more (edit ram_gb and L2 when it does).
+# Untested: the machine does not exist yet; check memory figures on first start.
+name: build1
+ram_gb: 64
+gpus:
+  - {index: 0, name: "NVIDIA GeForce RTX 3090", vram_gb: 24, nvlink_group: pair}
+  - {index: 1, name: "NVIDIA GeForce RTX 3090", vram_gb: 24, nvlink_group: pair}
+  - {index: 2, name: "12 GB card (model to be chosen)", vram_gb: 12}
+tier_bindings:
+  L-1: {engine: code}
+  L0:  {engine: vllm, gpus: [2], service: vllm, note: "the always-on small model; keeps serving in every GPU mode"}
+  L1:  {engine: vllm, gpus: [0, 1], service: vllm-l1, note: "tensor parallel over the NVLink pair by day; one engine per card by night"}
+  L2:  {engine: null, fallback: L1, note: "needs 128 GB RAM or more (llama.cpp MoE offload)"}
+  C1:  {engine: api, status: dormant, fallback: C2}
+  C2:  {engine: claude_code_cli, engines: [codex_cli], note: "subscription CLIs: claude -p and codex exec; Codex rows are dormant until `lfo codex enable`"}
+lanes:
+  interactive: [2]
+  batch: [0, 1]
+compose_files: [docker/compose.build1.yaml]
+# GPU modes (`lfo gpu-mode`): the pair changes hands; the 12 GB card keeps L0 running throughout.
+gpu_modes:
+  library:  {pause_tiers: [L1], start: [ollama], note: "Ollama on the NVLink pair (docker/compose.build1.yaml)"}
+  training: {pause_tiers: [L1], note: "the pair left free for a training run"}

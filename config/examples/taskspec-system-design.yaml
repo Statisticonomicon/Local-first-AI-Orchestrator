@@ -1,0 +1,8 @@
+# Example TaskSpec: a design task that must go to the frontier agent, critical value class (forces max_accuracy).
+task_type: system_design
+template_id: design_v0
+data_class: cloud_allowed
+value_class: critical
+lane: interactive
+steps:
+  - {id: design, effect: writes_fs, preempt_granularity: never}

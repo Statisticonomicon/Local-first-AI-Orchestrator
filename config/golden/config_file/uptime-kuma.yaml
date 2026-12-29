@@ -1,0 +1,7 @@
+id: uptime-kuma
+input: Define one service named kuma using the image louislam/uptime-kuma:1 with a
+  named volume kuma-data at /app/data and port 3001 published on 127.0.0.1.
+reference:
+  local-l0-placeholder: "```yaml\nservices:\n  kuma:\n    image: louislam/uptime-kuma:1\n\
+    \    volumes:\n      - kuma-data:/app/data\n    ports:\n      - \"127.0.0.1:3001:3001\"\
+    \n```"

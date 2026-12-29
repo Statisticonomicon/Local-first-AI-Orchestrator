@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Home{% endblock %}
+{% block body %}
+{% for r in due %}
+<section class="card"><div class="row"><strong>Reminder:</strong> {{ r.text }}<span class="spacer"></span>
+  <form method="post" action="{{ url_for('reminder_action', rid=r.id, action='done') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Done</button></form>
+  <form method="post" action="{{ url_for('reminder_action', rid=r.id, action='snooze') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" title="dismiss for a week">✕</button></form>
+</div></section>
+{% endfor %}
+<div class="grid2">
+<section class="card"><h2>Spend</h2>
+  <p>Today <strong>{{ '%.2f'|format(spend.today) }}</strong> of {{ '%.2f'|format(spend.day_cap) }} {{ spend.currency }}<br>
+  This month <strong>{{ '%.2f'|format(spend.month) }}</strong> of {{ '%.2f'|format(spend.month_cap) }} {{ spend.currency }}</p>
+  {% if spend.simulated %}<small class="muted">Simulated at list prices: the subscription is not billed per token.</small>{% endif %}
+</section>
+<section class="card"><h2>State</h2>
+  <p>Breaker: {% if breaker.tripped %}<span class="badge status err">open</span> {{ breaker.reason }}{% else %}<span class="badge status ok">closed</span>{% endif %}<br>
+  Scheduler mode: <span class="badge">{{ mode }}</span><br>
+  GPU, services, providers and the breaker as switches: <a href="{{ url_for('status_page') }}">Status</a> · every command: <a href="{{ url_for('commands_page') }}">Commands</a><br>
+  Waiting for a person: <a href="{{ url_for('jobs') }}">{{ review }} items set aside</a>, <a href="{{ url_for('approvals') }}">approvals</a></p>
+</section>
+</div>
+<section class="card"><h2>Recent jobs</h2>
+<table><tr><th>Job</th><th>Done</th><th>Set aside</th><th>Left</th><th>Audit</th></tr>
+{% for j in jobs %}<tr><td><a href="{{ url_for('job', job_id=j.job_id) }}">{{ j.job_id }}</a></td><td>{{ j.done }} / {{ j.total }}</td><td>{{ j.deferred }}</td>
+<td>{{ j.remaining }}{% if j.remaining %} <small class="muted">(~{{ '%.1f'|format(j.eta_h) }} h)</small>{% endif %}</td>
+<td>{% if j.audit %}<span class="badge">{{ j.audit.verdict }}</span> {{ j.audit.passed }}/{{ j.audit.rated }}{% else %}<span class="muted">not rated</span>{% endif %}</td></tr>{% endfor %}
+</table></section>
+{% endblock %}

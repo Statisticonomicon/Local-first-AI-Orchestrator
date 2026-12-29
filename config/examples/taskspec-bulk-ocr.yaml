@@ -1,0 +1,21 @@
+# Example TaskSpec: the bulk OCR template (an example workload, not the design objective).
+task_type: bulk_ocr
+template_id: dbvr_ocr_v0
+inputs:
+  - {kind: ref, path: /data/corpus/inventory.json, note: "corpus inventory produced by Intake"}
+data_class: cloud_after_approval
+value_class: important
+objective:
+  primary: max_accuracy
+  constraints:
+    max_cost_gbp: 5.0
+    deadline: {by: "2026-10-01T07:00:00", p: 0.9}
+    min_quality: {metric: audit_pass_rate, bound: 0.98, confidence: 0.95}
+lane: batch
+steps:
+  - {id: inventory, effect: reads_fs, preempt_granularity: never}
+  - {id: extract, effect: no_external_effect, preempt_granularity: item}
+  - {id: verify, effect: no_external_effect, preempt_granularity: item}
+  - {id: assemble, effect: writes_fs, preempt_granularity: never}
+constraints_checks:
+  - "page_count == len(pages)"

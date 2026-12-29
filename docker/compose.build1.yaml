@@ -1,0 +1,52 @@
+# Build 1 (two RTX 3090 on NVLink and a 12 GB card) overlay: `docker compose -f docker/compose.yaml -f docker/compose.build1.yaml --profile gpu up -d`
+# with HARDWARE_PROFILE=build1 in .env. The single-card `vllm` service becomes the fast local model on GPU 2
+# (tier L0, interactive lane), and `vllm-l1` serves the strong local model with tensor parallelism over the NVLink
+# pair (GPUs 0 and 1, batch lane). Untested: written before the hardware exists; check memory figures on first start.
+services:
+  vllm:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+  vllm-l1:
+    image: vllm/vllm-openai:v0.29.0
+    profiles: ["gpu"]
+    restart: unless-stopped
+    command: >
+      --model ${VLLM_L1_MODEL}
+      --tensor-parallel-size 2
+      --gpu-memory-utilization ${VLLM_L1_GPU_MEMORY_UTILIZATION:-0.90}
+      --max-model-len ${VLLM_L1_MAX_MODEL_LEN:-32768}
+      --enable-prefix-caching
+      --host 0.0.0.0 --port 8000
+    environment:
+      HF_HOME: /root/.cache/huggingface
+    volumes:
+      - ./data/hf-cache:/root/.cache/huggingface
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${VLLM_L1_HOST_PORT:-8003}:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0", "1"]
+              capabilities: [gpu]
+    ipc: host
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 60
+  # GPU mode library on Build 1: Ollama takes the NVLink pair while vllm-l1 is stopped; the 12 GB card keeps L0.
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0", "1"]
+              capabilities: [gpu]

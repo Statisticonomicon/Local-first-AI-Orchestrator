@@ -1,0 +1,21 @@
+# Development profile: this host. One RTX 2060 (6 GB), 62 GB RAM, 16 cores.
+# L1 and L2 are absent and fall through to C2. C1 is dormant.
+name: dev-rtx2060
+ram_gb: 62
+gpus:
+  - {index: 0, name: "NVIDIA GeForce RTX 2060", vram_gb: 6}
+tier_bindings:
+  L-1: {engine: code}
+  L0:  {engine: vllm, gpus: [0], service: vllm, note: "small model only; about 4.5 GB VRAM usable"}
+  L1:  {engine: null, fallback: C2, note: "no card large enough"}
+  L2:  {engine: null, fallback: C2, note: "no card large enough"}
+  C1:  {engine: api, status: dormant, fallback: C2, note: "no API keys configured by decision; providers anthropic, openai"}
+  C2:  {engine: claude_code_cli, engines: [codex_cli], note: "subscription CLIs: claude -p and codex exec; Codex rows are dormant until `lfo codex enable`"}
+lanes:
+  interactive: [0]
+  batch: [0]
+# GPU modes (`lfo gpu-mode`): one card, so both modes stop the only engine. While they last, local work on L0 waits
+# (batch) or is refused with the way back (interactive).
+gpu_modes:
+  library:  {pause_tiers: [L0], start: [ollama], note: "pulled and home-made models in Ollama, loaded on demand"}
+  training: {pause_tiers: [L0], note: "the card left free for a training run"}

@@ -1,0 +1,12 @@
+# Example TaskSpec: a docker-compose change kept local, throwaway value class (forces min_cost).
+task_type: config_file
+template_id: quicktask_v0
+inputs:
+  - {kind: file, path: docker/compose.yaml}
+data_class: local_only
+value_class: throwaway
+lane: interactive
+overrides: {tier: local}
+steps:
+  - {id: edit, effect: writes_fs, preempt_granularity: never}
+  - {id: verify, effect: no_external_effect, preempt_granularity: item}

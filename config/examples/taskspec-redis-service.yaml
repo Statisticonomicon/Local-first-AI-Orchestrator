@@ -1,0 +1,10 @@
+# Example TaskSpec with an inline instruction: kept local, cheapest plan, verified by `docker compose config`.
+task_type: config_file
+template_id: quicktask_v0
+inputs:
+  - {kind: text, content: "Define one service named redis using the image redis:7, with a named volume redis-data mounted at /data, and restart policy unless-stopped. Include the top-level volumes: section for redis-data."}
+data_class: local_only
+value_class: useful
+objective: {primary: min_cost}
+lane: interactive
+overrides: {tier: local}

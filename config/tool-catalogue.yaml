@@ -1,0 +1,16 @@
+# Known specialists per kind of work (definition section 15): what the tool adviser can name when it suggests building
+# a tool instead of paying a language model for work a smaller, specialist thing does as well or better. Hand-edited.
+version: 0
+catalogue:
+  transcription: [{name: faster-whisper, kind: ml_model, note: "the owner's audio-transcriber already wraps it"}]
+  handwriting_line_ocr: [{name: small vision-language model, kind: ml_model, note: "ocr-handwriting"}]
+  handwriting_page_ocr: [{name: small vision-language model, kind: ml_model, note: "ocr-handwriting"}]
+  bulk_ocr: [{name: Tesseract or PaddleOCR for printed text, kind: cli}]
+  ebook_narration: [{name: Kokoro through Audiblez, kind: ml_model, note: "audiobook-from-ebook"}]
+  text_to_speech: [{name: Kokoro, kind: ml_model}]
+  document_conversion: [{name: pdftotext or the pdf-to-markdown converter, kind: script, note: "pdf-to-markdown-converter"}]
+  newsletter_extraction: [{name: HTML cleaning with per-source rules, kind: script, note: "newsletter-extract"}]
+  config_file: [{name: a template with parameters (Jinja or a YAML generator), kind: script}]
+  classification: [{name: a small scikit-learn or SetFit classifier trained on past labels, kind: ml_model}]
+  entity_extraction: [{name: spaCy or GLiNER, kind: ml_model}]
+  embeddings: [{name: a sentence-transformers model, kind: ml_model}]

@@ -1,0 +1,8 @@
+[Unit]
+Description=lfo-learn schedule (nightly, after stats-refresh)
+[Timer]
+OnCalendar=04:30
+RandomizedDelaySec=300
+Persistent=true
+[Install]
+WantedBy=timers.target

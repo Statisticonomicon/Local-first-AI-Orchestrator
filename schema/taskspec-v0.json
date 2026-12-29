@@ -1,0 +1,383 @@
+{
+  "$defs": {
+    "Constraints": {
+      "properties": {
+        "max_cost_gbp": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Cost Gbp"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Deadline"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "min_quality": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MinQuality"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Constraints",
+      "type": "object"
+    },
+    "DataClass": {
+      "enum": [
+        "local_only",
+        "cloud_allowed",
+        "cloud_after_approval"
+      ],
+      "title": "DataClass",
+      "type": "string"
+    },
+    "Deadline": {
+      "description": "A service level, not a hard time: P(finish <= by) >= p.",
+      "properties": {
+        "by": {
+          "format": "date-time",
+          "title": "By",
+          "type": "string"
+        },
+        "p": {
+          "default": 0.9,
+          "maximum": 1.0,
+          "minimum": 0.5,
+          "title": "P",
+          "type": "number"
+        }
+      },
+      "required": [
+        "by"
+      ],
+      "title": "Deadline",
+      "type": "object"
+    },
+    "Effect": {
+      "enum": [
+        "no_external_effect",
+        "reads_fs",
+        "writes_fs",
+        "network",
+        "destructive"
+      ],
+      "title": "Effect",
+      "type": "string"
+    },
+    "InputRef": {
+      "description": "Inputs are references (path or content hash), never inline blobs.",
+      "properties": {
+        "kind": {
+          "description": "file | text | image | binary | ref (image and binary are paths, never read as text)",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "inline text for kind text; keep it short, large inputs are files",
+          "title": "Content"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "InputRef",
+      "type": "object"
+    },
+    "Lane": {
+      "enum": [
+        "interactive",
+        "batch"
+      ],
+      "title": "Lane",
+      "type": "string"
+    },
+    "MinQuality": {
+      "properties": {
+        "metric": {
+          "description": "e.g. audit_pass_rate",
+          "title": "Metric",
+          "type": "string"
+        },
+        "bound": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Bound",
+          "type": "number"
+        },
+        "confidence": {
+          "default": 0.95,
+          "maximum": 1.0,
+          "minimum": 0.5,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "bound"
+      ],
+      "title": "MinQuality",
+      "type": "object"
+    },
+    "Objective": {
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/Primary"
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        }
+      },
+      "required": [
+        "primary"
+      ],
+      "title": "Objective",
+      "type": "object"
+    },
+    "Overrides": {
+      "properties": {
+        "tier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TierOverride"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "effort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "pin one reasoning effort: none (instant), low, medium, high, xhigh (extra high), max, or ultracode (Claude Code only); a model without it runs at its nearest level",
+          "title": "Effort"
+        },
+        "decompose": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None: split the task when config/decompositions.yaml has an entry for its type; False: never",
+          "title": "Decompose"
+        },
+        "allow_testing_models": {
+          "default": false,
+          "description": "deliberately permit models with status testing for this task; never automatic",
+          "title": "Allow Testing Models",
+          "type": "boolean"
+        }
+      },
+      "title": "Overrides",
+      "type": "object"
+    },
+    "Primary": {
+      "enum": [
+        "min_cost",
+        "max_speed",
+        "max_accuracy",
+        "max_factuality",
+        "max_creativity"
+      ],
+      "title": "Primary",
+      "type": "string"
+    },
+    "Step": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/Effect",
+          "default": "no_external_effect"
+        },
+        "preempt_granularity": {
+          "default": "item",
+          "description": "only at these points may the Scheduler checkpoint",
+          "title": "Preempt Granularity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TierOverride": {
+      "description": "local: never leave the machine. cloud: start at the cloud tier, cheapest model first (Sonnet, Opus, Fable).\nopus, fable: start at the cloud tier on that model only (a deliberate choice, never climbed past).",
+      "enum": [
+        "local",
+        "cloud",
+        "opus",
+        "fable"
+      ],
+      "title": "TierOverride",
+      "type": "string"
+    },
+    "ValueClass": {
+      "enum": [
+        "throwaway",
+        "useful",
+        "important",
+        "critical"
+      ],
+      "title": "ValueClass",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "task_type": {
+      "description": "must exist in the Capability Matrix",
+      "title": "Task Type",
+      "type": "string"
+    },
+    "template_id": {
+      "title": "Template Id",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/InputRef"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "data_class": {
+      "$ref": "#/$defs/DataClass"
+    },
+    "value_class": {
+      "$ref": "#/$defs/ValueClass",
+      "default": "useful"
+    },
+    "objective": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Objective"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "lane": {
+      "$ref": "#/$defs/Lane",
+      "default": "batch"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "constraints_checks": {
+      "description": "integrity checks the Verifier Library compiles to code (M1)",
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraints Checks",
+      "type": "array"
+    },
+    "overrides": {
+      "$ref": "#/$defs/Overrides"
+    },
+    "version_vector": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "filled by Intake: model ids, prompt hashes, decode params, verifier and tool versions",
+      "title": "Version Vector",
+      "type": "object"
+    }
+  },
+  "required": [
+    "task_type",
+    "template_id",
+    "data_class"
+  ],
+  "title": "TaskSpec",
+  "type": "object"
+}

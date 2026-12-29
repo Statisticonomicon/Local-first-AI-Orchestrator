@@ -1,0 +1,9 @@
+[Unit]
+Description=lfo-stats-refresh schedule
+[Timer]
+OnCalendar=03:50
+RandomizedDelaySec=300
+# Runs on resume if the machine was asleep at the scheduled time (drive standards, section 3).
+Persistent=true
+[Install]
+WantedBy=timers.target

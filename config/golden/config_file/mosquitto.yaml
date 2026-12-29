@@ -1,0 +1,7 @@
+id: mosquitto
+input: Define one service named mqtt using the image eclipse-mosquitto:2 publishing
+  port 1883 on 127.0.0.1 and mounting ./mosquitto.conf read-only at /mosquitto/config/mosquitto.conf.
+reference:
+  local-l0-placeholder: "```yaml\nmqtt:\n  image: eclipse-mosquitto:2\n  ports:\n\
+    \    - \"1883:1883\"\n  volumes:\n    - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro\n\
+    ```"

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Task {{ task_id }}{% endblock %}
+{% block body %}
+<section class="card"><h2>Task <code>{{ task_id }}</code></h2>
+{% if envelope %}<p><span class="badge">{{ envelope.status }}</span> level {{ envelope.explain.tier }}, cost {{ '%.4f'|format(envelope.cost.amount) }} {{ envelope.cost.currency }}{% if envelope.cost.simulated %} (simulated){% endif %}
+{% if envelope.parts %}<br>Parts: {% for p in envelope.parts %}<span class="badge pill">{{ p.id }} on {{ p.tier }}</span> {% endfor %}{% endif %}</p>
+{% if envelope.verification.verifiers %}<p>{% for v in envelope.verification.verifiers %}<span class="badge pill">{{ v.name }} {{ 'ok' if v.passed else 'FAIL' }}</span> {% if not v.passed %}<small>{{ v.reason }}</small>{% endif %}{% endfor %}</p>{% endif %}{% endif %}
+{% if explain %}<label>Why it ran where it ran (EXPLAIN)</label><pre>{{ explain }}</pre>{% endif %}
+</section>
+<section class="card"><h2>Output</h2><pre>{{ output or '(no output)' }}</pre></section>
+<section class="card"><h2>Correct it</h2>
+<p class="muted">Your corrected version becomes ground truth for this kind of work, and the original counts as a failure, so the routing learns from it.</p>
+{% if correction %}<p class="status ok">A correction is already saved; saving again adds another.</p>{% endif %}
+<form method="post" action="{{ url_for('correct', task_id=task_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="job_id" value="{{ job_id }}"><input type="hidden" name="item_id" value="{{ item_id }}">
+  <textarea name="corrected" rows="14" class="wide">{{ correction or output or '' }}</textarea>
+  <button class="btn primary">Save correction</button></form>
+</section>
+{% endblock %}

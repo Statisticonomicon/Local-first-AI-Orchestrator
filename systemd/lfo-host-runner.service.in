@@ -1,0 +1,7 @@
+[Unit]
+Description=lfo-host-runner: check the web page's requests against the command catalogue and start each as its own unit (lfo-job-<id>)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+ExecStart=@ROOT@/.venv/bin/python -m orchestrator.hostrun dispatch

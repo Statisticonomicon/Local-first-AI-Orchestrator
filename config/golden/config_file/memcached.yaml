@@ -1,0 +1,6 @@
+id: memcached
+input: Define one service named cache using the image memcached:1.6 with the command
+  memcached -m 128 and a restart policy of unless-stopped.
+reference:
+  local-l0-placeholder: "```yaml\ncache:\n  image: memcached:1.6\n  command: [\"memcached\"\
+    , \"-m\", \"128\"]\n  restart: unless-stopped\n```"

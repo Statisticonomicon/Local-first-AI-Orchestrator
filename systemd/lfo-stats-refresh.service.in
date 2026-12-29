@@ -1,0 +1,5 @@
+[Unit]
+Description=lfo-stats-refresh: rebuild the orchestrator's Statistics Store from plan_trace
+[Service]
+Type=oneshot
+ExecStart=@ROOT@/bin/lfo-nightly-job.sh stats-refresh

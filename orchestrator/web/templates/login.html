@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Log in{% endblock %}
+{% block body %}
+<section class="card" style="max-width:24rem;margin:3rem auto">
+  <h2>Log in</h2>
+  <form method="post">
+    <label>User<input name="user" autocomplete="username" class="wide" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" class="wide" required></label>
+    <button class="btn primary big">Log in</button>
+  </form>
+  <small class="muted">User and password: <code>LFO_WEB_USER</code> and <code>LFO_WEB_PASSWORD</code> in the orchestrator's <code>.env</code>.</small>
+</section>
+{% endblock %}

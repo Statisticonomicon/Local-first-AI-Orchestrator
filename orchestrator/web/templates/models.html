@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Models{% endblock %}
+{% block body %}
+<section class="card"><h2>GPU mode</h2>
+<p><span class="badge">{{ gpu.mode }}</span>{% if gpu.since %} since {{ gpu.since }}{% endif %}{% if gpu.set_by %} <small class="muted">({{ gpu.set_by }})</small>{% endif %}
+{% if gpu.paused_tiers %} — local tiers paused: {{ gpu.paused_tiers|join(', ') }}{% endif %}{% if gpu.error %} — {{ gpu.error }}{% endif %}</p>
+<p class="muted">normal: the local engine serves the orchestrator. library: pulled and home-made models load in Ollama; returns by itself when idle. training: the cards are free for a training run. Switch it with the lit buttons on the <a href="{{ url_for('status_page') }}">Status screen</a>, or on the host: <code>./lfo gpu-mode library</code>, <code>./lfo gpu-mode normal</code>.</p>
+</section>
+<section class="card"><h2>Models</h2>
+<p class="muted">Edit <code>config/models.yaml</code> to add, retire or re-price a model; the gateway configuration is regenerated from it.</p>
+<table><tr><th>Id</th><th>Model</th><th>Levels</th><th>Status</th><th>Prices per million tokens</th></tr>
+{% for m in models %}<tr><td><code>{{ m.id }}</code></td><td>{{ m.base_model }}</td><td>{{ m.tiers|join(', ') }}</td><td><span class="badge">{{ m.status }}</span></td>
+<td>{% if m.pricing and m.pricing.input_per_m is not none %}in {{ m.pricing.input_per_m }}, out {{ m.pricing.output_per_m }}{% if m.pricing.cache_write_per_m %}, cache write {{ m.pricing.cache_write_per_m }}{% endif %} <small class="muted">({{ m.pricing.as_of }})</small>{% else %}<span class="muted">local or unpriced</span>{% endif %}</td></tr>{% endfor %}
+</table></section>
+{% endblock %}

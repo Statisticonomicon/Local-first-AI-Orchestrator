@@ -1,0 +1,25 @@
+# Maintenance reminders (hand-edited). every_days null = event-driven, raised by `python -m orchestrator reminders trigger ID`.
+# State (last_done, snoozed_until) lives in config/reminders.state.yaml, generated.
+version: 0
+reminders:
+  - id: prices-review
+    text: Review the prices in config/models.yaml against the providers' pricing pages (entered in budget.currency; no conversion is done for you).
+    every_days: 30
+  - id: models-review
+    text: Review config/models.yaml against new model releases; retire what you no longer use, register what you want to test.
+    every_days: 30
+  - id: settings-review
+    text: Read docs/SETTINGS.md once and check config/settings.yaml still says what you mean.
+    every_days: 90
+  - id: secrets-rotation
+    text: Rotate the keys in .env (see the Secrets section of docs/SETTINGS.md).
+    every_days: 180
+  - id: golden-set-refresh
+    text: A model or prompt version changed; re-run the golden set and the canary before trusting the statistics.
+    every_days: null
+  - id: tools-pin-review
+    text: A registered tool changed under the orchestrator (pin drift); review it and re-pin.
+    every_days: null
+  - id: tool-advice
+    text: The tool adviser has suggestions (`lfo jobs run advise`, or the Tools page); decide whether any repeated work should become a tool.
+    every_days: null

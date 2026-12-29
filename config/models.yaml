@@ -1,0 +1,244 @@
+# Model registry (documented in docs/SETTINGS.md and docs/INTERFACE.md).
+# Change models here, never in code. After a change: ./selftest.sh, then regenerate the gateway
+# config with `python -m orchestrator litellm-config > docker/litellm/config.yaml`.
+# status: active (routable) | dormant (configured, switched off) | testing (never routed automatically; routable only with routing.allow_testing_models or a TaskSpec override, and only if allowed_for includes tasks) | retired
+# provider -> engine the hardware profile must bind: claude_code->claude_code_cli, codex_cli->codex_cli, anthropic/openai/openai_compatible->api, vllm->vllm, llama_cpp->llama_cpp
+# pricing: list prices per million tokens in the settings currency (budget.currency), entered by the user; no conversion is performed. Leave null until filled (an unpriced model raises rather than costing zero).
+version: 0
+models:
+  # Claude models run by two routes, and the planner may rank both (setting routing.claude_route):
+  #   C2: `claude -p` (Claude Code, headless) on the subscription; a call carries the agent's own context.
+  #   C1: the Claude API through the gateway, billed per token; a call carries only its own prompt.
+  # Each route has Haiku, Sonnet, Opus and Fable, ranked by the list price of one call, so the cheapest capable model is
+  # tried first and dearer ones only on failure. `efforts` lists the reasoning levels a model accepts (orchestrator/effort.py);
+  # the planner offers each model at each level inside the task's band. quality_prior values are unmeasured priors,
+  # replaced by measured cells once they exist. Prices verified against the providers' pages on 13 September 2026.
+  - id: claude-code-haiku
+    provider: claude_code
+    base_model: claude-haiku-4-5-20251001
+    tiers: [C2]
+    status: active
+    accepts_sampling_params: false
+    efforts: []
+    quality_prior: 0.8
+    context_length: 200000
+    pricing: {input_per_m: 1.0, output_per_m: 5.0, cache_write_per_m: 2.0, cache_read_per_m: 0.1, as_of: "2026-09-13", note: "USD list; 1-hour cache write; no effort control on Haiku 4.5"}
+  - id: claude-code-sonnet
+    provider: claude_code
+    base_model: claude-sonnet-5
+    tiers: [C2]
+    status: active
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max, ultracode]
+    quality_prior: 0.88
+    context_length: 200000
+    pricing: {input_per_m: 2.0, output_per_m: 10.0, cache_write_per_m: 4.0, cache_read_per_m: 0.2, as_of: "2026-09-12", note: "USD list, platform.claude.com pricing page; cache_write is the 1-hour write, which Claude Code uses"}
+  - id: claude-code-opus
+    provider: claude_code
+    base_model: claude-opus-5
+    tiers: [C2]
+    status: active
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max, ultracode]
+    quality_prior: 0.92
+    context_length: 200000
+    pricing: {input_per_m: 5.0, output_per_m: 25.0, cache_write_per_m: 10.0, cache_read_per_m: 0.5, as_of: "2026-09-12", note: "USD list; 1-hour cache write"}
+  - id: claude-code-fable
+    provider: claude_code
+    base_model: claude-fable-5-1
+    tiers: [C2]
+    status: active
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max, ultracode]
+    quality_prior: 0.95
+    context_length: 200000
+    pricing: {input_per_m: 10.0, output_per_m: 50.0, cache_write_per_m: 20.0, cache_read_per_m: 0.25, as_of: "2026-09-12", note: "USD list; 1-hour cache write; cache hits at 0.025x on Fable 5.1"}
+    note: refusal fallback for claude-code-fable
+  # OpenAI models by `codex exec` on a ChatGPT subscription (the counterpart of `claude -p`). Dormant until Codex is logged in
+  # and `lfo codex enable` has run. Prices are the API list prices, used to rank and to simulate spend as for Claude Code.
+  - id: codex-gpt-5-6-luna
+    provider: codex_cli
+    base_model: gpt-5.6-luna
+    tiers: [C2]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [none, low, medium, high, xhigh, max]
+    quality_prior: 0.78
+    context_length: 1050000
+    pricing: {input_per_m: 0.2, output_per_m: 1.2, cache_read_per_m: 0.02, as_of: "2026-09-13", note: "USD API list price, for ranking; the subscription is not billed per token"}
+  - id: codex-gpt-5-6-terra
+    provider: codex_cli
+    base_model: gpt-5.6-terra
+    tiers: [C2]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [none, low, medium, high, xhigh, max]
+    quality_prior: 0.86
+    context_length: 1050000
+    pricing: {input_per_m: 2.0, output_per_m: 12.0, cache_read_per_m: 0.2, as_of: "2026-09-13", note: "USD API list price, for ranking"}
+  - id: codex-gpt-5-6-sol
+    provider: codex_cli
+    base_model: gpt-5.6-sol
+    tiers: [C2]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [none, low, medium, high, xhigh, max]
+    quality_prior: 0.9
+    context_length: 1050000
+    pricing: {input_per_m: 4.0, output_per_m: 20.0, cache_read_per_m: 0.4, as_of: "2026-09-13", note: "USD API list price, for ranking"}
+  - id: codex-gpt-6-astra
+    provider: codex_cli
+    base_model: gpt-6-astra
+    tiers: [C2]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max]
+    quality_prior: 0.95
+    context_length: 1050000
+    pricing: {input_per_m: 10.0, output_per_m: 50.0, cache_read_per_m: 1.0, as_of: "2026-09-13", note: "USD API list price, for ranking; no 'none' effort on GPT-6"}
+  # C1: provider APIs through the gateway. Dormant until `lfo api-tier enable` (Claude: ANTHROPIC_API_KEY) or
+  # `lfo api-tier enable --provider openai` (OPENAI_API_KEY). Sampling parameters are not sent when an effort is.
+  - id: anthropic-haiku-4-5
+    provider: anthropic
+    base_model: claude-haiku-4-5-20251001
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: true
+    efforts: []
+    quality_prior: 0.8
+    pricing: {input_per_m: 1.0, output_per_m: 5.0, cache_write_per_m: 1.25, cache_read_per_m: 0.1, as_of: "2026-09-12", note: "USD list; the judge's default; no effort control"}
+  - id: anthropic-sonnet-5
+    provider: anthropic
+    base_model: claude-sonnet-5
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: true
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max]
+    quality_prior: 0.88
+    pricing: {input_per_m: 2.0, output_per_m: 10.0, cache_write_per_m: 2.5, cache_read_per_m: 0.2, as_of: "2026-09-12", note: "USD list"}
+  - id: anthropic-opus-5
+    provider: anthropic
+    base_model: claude-opus-5
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: true
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max]
+    quality_prior: 0.92
+    pricing: {input_per_m: 5.0, output_per_m: 25.0, cache_write_per_m: 6.25, cache_read_per_m: 0.5, as_of: "2026-09-12", note: "USD list"}
+  - id: anthropic-fable-5-1
+    provider: anthropic
+    base_model: claude-fable-5-1
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max]
+    quality_prior: 0.95
+    pricing: {input_per_m: 10.0, output_per_m: 50.0, cache_write_per_m: 12.5, cache_read_per_m: 0.25, as_of: "2026-09-12", note: "USD list"}
+  # OpenAI (developers.openai.com/api/docs/models, 13 September 2026). Reasoning models refuse sampling parameters.
+  # Prompts over 272K tokens bill at 2x input and 1.5x output; the planner's estimate does not model that tier.
+  # ChatGPT effort names: instant = none, extra high = xhigh. GPT-5.6 Cyber is not listed: no public price.
+  - id: openai-gpt-5-6-luna
+    provider: openai
+    base_model: gpt-5.6-luna
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [none, low, medium, high, xhigh, max]
+    quality_prior: 0.78
+    context_length: 1050000
+    pricing: {input_per_m: 0.2, output_per_m: 1.2, cache_read_per_m: 0.02, as_of: "2026-09-13", note: "USD list"}
+  - id: openai-gpt-5-6-terra
+    provider: openai
+    base_model: gpt-5.6-terra
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [none, low, medium, high, xhigh, max]
+    quality_prior: 0.86
+    context_length: 1050000
+    pricing: {input_per_m: 2.0, output_per_m: 12.0, cache_read_per_m: 0.2, as_of: "2026-09-13", note: "USD list"}
+  - id: openai-gpt-5-6-sol
+    provider: openai
+    base_model: gpt-5.6-sol
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [none, low, medium, high, xhigh, max]
+    quality_prior: 0.9
+    context_length: 1050000
+    pricing: {input_per_m: 4.0, output_per_m: 20.0, cache_read_per_m: 0.4, as_of: "2026-09-13", note: "USD list; the gpt-5.6 alias routes here"}
+  - id: openai-gpt-6-astra
+    provider: openai
+    base_model: gpt-6-astra
+    tiers: [C1]
+    status: dormant
+    accepts_sampling_params: false
+    effort_default: medium
+    efforts: [low, medium, high, xhigh, max]
+    quality_prior: 0.95
+    context_length: 1050000
+    pricing: {input_per_m: 10.0, output_per_m: 50.0, cache_read_per_m: 1.0, as_of: "2026-09-13", note: "USD list; no 'none' effort on GPT-6"}
+  # L1 on Build 1: a 27B-class dense model over the NVLink pair (docker/compose.build1.yaml, service vllm-l1). Dormant
+  # until that machine exists; set base_model to the chosen model and VLLM_L1_MODEL in .env to the same id.
+  - id: local-l1-placeholder
+    provider: vllm
+    base_model: L1-model-id-TBD
+    tiers: [L1]
+    status: dormant
+    api_base: http://vllm-l1:8000/v1
+    note: chosen by a bake-off on Build 1; the plan names a 27B-class dense model
+  - id: local-l0-placeholder
+    provider: vllm
+    base_model: Qwen/Qwen2.5-1.5B-Instruct
+    tiers: [L0]
+    status: active
+    context_length: 32768
+    accepts_sampling_params: true
+    note: placeholder for the 6 GB development GPU; replaced by the M1 bake-off winner
+  # Library models (provider ollama) are served only in GPU mode library (`./lfo gpu-mode library`). This row is the
+  # stand-in research model `gateway test` uses to prove the gate: a tiny model with status testing, so only the
+  # research key reaches it. Pull it in library mode: `docker compose ... exec ollama ollama pull qwen2.5:0.5b`.
+  # Replace it with real research models (abliterated or home-made) as they arrive; keep at least one testing row.
+  - id: library-qwen2.5-7b
+    provider: ollama
+    base_model: qwen2.5:7b
+    tiers: [L0]
+    status: active
+    context_length: 8192
+    note: "library model for a dependent RAG project's use cases (answers and evaluation judge); served only in GPU mode library. Not routed by the planner on dev-rtx2060, whose L0 engine is vllm"
+  - id: research-asthma-qa-lora-demo
+    provider: ollama
+    base_model: asthma-qa-lora-demo
+    tiers: [L0]
+    status: testing
+    allowed_for: [evaluation]
+    context_length: 8192
+    note: "home-made DEMO (trained by a dependent RAG project, which keeps its model card); research key only"
+  - id: research-check-qwen2.5-0.5b
+    provider: ollama
+    base_model: qwen2.5:0.5b
+    tiers: [L0]
+    status: testing
+    allowed_for: [evaluation]
+    context_length: 32768
+    note: stand-in research model for `gateway test`; reachable only with LFO_KEY_RESEARCH, and only in GPU mode library
+  - id: example-testing-variant
+    provider: vllm
+    base_model: example/abliterated-or-tuned-variant
+    tiers: [L0, L1]
+    status: testing
+    allowed_for: [evaluation]
+    note: example row for sovereign-agent experiments; evaluation only. Add "tasks" to allowed_for and set routing.allow_testing_models (or the TaskSpec override) to route it deliberately

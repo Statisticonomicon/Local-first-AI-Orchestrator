@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# lfo: run an orchestrator command inside the control-plane container (the deployed way), or on the host venv with
+# LFO_ON_HOST=1 (the development way). Same commands either way: ./lfo explain FILE, ./lfo run FILE, ./lfo submit FILE ...
+set -euo pipefail
+cd "$(dirname "$0")"
+# These start, stop or recreate containers with the Docker CLI, which the control plane deliberately lacks: they always
+# run here. (api-tier and codex were sent into the container until 14 September 2026, where `docker compose` fails.)
+HOST_COMMANDS="gpu-mode stack api-tier codex"
+if [ "${LFO_ON_HOST:-0}" = "1" ] || [[ " $HOST_COMMANDS " == *" ${1:-} "* && -n "${1:-}" ]]; then
+  exec .venv/bin/python -m orchestrator "$@"
+fi
+# LFO_JOB_ID marks a command the web page's host runner started, so it can be stopped inside the container: stopping the
+# `docker compose exec` client leaves the process running there (tested 14 September 2026).
+exec docker compose --env-file .env -f docker/compose.yaml exec -T ${LFO_JOB_ID:+-e LFO_JOB_ID="$LFO_JOB_ID"} control-plane python -m orchestrator "$@"

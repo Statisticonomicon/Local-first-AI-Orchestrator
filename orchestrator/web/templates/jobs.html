@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Jobs{% endblock %}
+{% block body %}
+<section class="card"><h2>Commands started from the page</h2>
+<table>{% for a in actions %}<tr><td><span class="lampdot {{ a.state }}"></span></td><td><a href="{{ url_for('action_page', job_id=a.id) }}"><code>{{ a.label }}</code></a></td><td>{{ a.state }}{% if a.exit_code is not none %} (exit {{ a.exit_code }}){% endif %}</td><td><small>{{ a.requested_at|when }}</small></td></tr>
+{% else %}<tr><td class="muted">None yet: the Commands and Status screens start them.</td></tr>{% endfor %}</table>
+<p><a href="{{ url_for('actions_page') }}">All actions</a></p></section>
+<section class="card"><h2>Bulk jobs</h2>
+<table><tr><th>Job</th><th>Done</th><th>Set aside for you</th><th>Left</th><th>Audit</th><th>Updated</th></tr>
+{% for j in jobs %}<tr><td><a href="{{ url_for('job', job_id=j.job_id) }}">{{ j.job_id }}</a></td><td>{{ j.done }} / {{ j.total }}</td><td>{{ j.deferred }}</td><td>{{ j.remaining }}</td>
+<td>{% if j.audit %}<span class="badge">{{ j.audit.verdict }}</span> {{ j.audit.passed }}/{{ j.audit.rated }}{% else %}<span class="muted">not rated</span>{% endif %}</td><td><small>{{ j.updated }}</small></td></tr>{% endfor %}
+</table></section>
+{% endblock %}

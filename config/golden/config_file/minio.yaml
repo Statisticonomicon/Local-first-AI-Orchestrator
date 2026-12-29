@@ -1,0 +1,6 @@
+id: minio
+input: Define one service named minio using the image minio/minio:RELEASE.2024-01-16T16-07-38Z
+  with the command server /data and a named volume minio-data mounted at /data.
+reference:
+  local-l0-placeholder: "```yaml\nminio:\n  image: minio/minio:RELEASE.2024-01-16T16-07-38Z\n\
+    \  command: server /data\n  volumes:\n    - minio-data:/data\n```"

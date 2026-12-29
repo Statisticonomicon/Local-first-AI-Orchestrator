@@ -1,0 +1,75 @@
+# Capability Matrix v0 (frozen 11 September 2026). Configuration, not code.
+# Tiers are capability classes; a hardware profile binds them to engines.
+# Every task type: minimum tier, verifiers, escalation target and the number of
+# failed verifications that earn one escalation. Recalibrated from measured pass
+# rates at M6 (the minimum tier is a revisable prior, not a hard floor).
+version: 0
+# quality_prior: an ordering only (research document, definition question 1); zero weight once the Statistics Store has data.
+tiers:
+  L-1: {name: no-model, description: deterministic code (pdftotext, regex, checksums, small classifiers), quality_prior: 0.99}
+  L0:  {name: fast-local, description: small instruct model; routing, drift detection, embeddings, quick tasks, quality_prior: 0.6}
+  L1:  {name: strong-local, description: 27B-class dense model or task-specific models; code building, long context, bulk work, quality_prior: 0.75}
+  L2:  {name: heavy-local, description: MoE with CPU offload; overnight batch reasoning, quality_prior: 0.8}
+  C1:  {name: frontier-api, description: Claude API; dormant until switched on, quality_prior: 0.9}
+  C2:  {name: frontier-agent, description: Claude Code on the subscription; design, audits, verification of local builds, quality_prior: 0.92}
+task_types:
+  config_file:
+    min_tier: L0
+    verifiers: [compose_config, stack_starts, container_health]
+    escalate_to: C2
+    after_failures: 2
+  small_code_change:
+    min_tier: L1
+    verifiers: [tests_pass, lint_pass]
+    escalate_to: C2
+  codebase_audit_component:
+    min_tier: L1
+    verifiers: [component_tests, static_analysis]
+    escalate_to: C2
+  codebase_audit_system:
+    min_tier: C2
+    verifiers: [reproducible_findings_with_tests]
+    escalate_to: null
+    note: Fable 5.1 refusal falls back to Opus 5 inside C2
+  system_design:
+    min_tier: C2
+    verifiers: [design_checklist, human_approval]
+    escalate_to: null
+  bulk_ocr:
+    min_tier: L1
+    verifiers: [golden_set_metrics, acceptance_sampling]
+    escalate_to: C1
+    note: example workload; C1 is dormant, so low-confidence pages queue for review until C1 is switched on
+  ebook_narration:
+    min_tier: L-1
+    tool: audiobook-from-ebook
+    verifiers: [audio_duration]
+    escalate_to: null
+    note: an EPUB narrated to an audiobook by a registered tool; no model tier and no cloud (there is no cloud narrator in this system)
+  handwriting_line_ocr:
+    min_tier: L-1
+    tool: ocr-handwriting
+    verifiers: [dictionary_rate]
+    escalate_to: C2
+    after_failures: 1
+    note: one handwritten text line image to text; the tool batches a folder (GPU-exclusive), C2 reads single images
+  newsletter_summary:
+    min_tier: L0
+    verifiers: [json_valid, json_keys]
+    escalate_to: C2
+    after_failures: 1
+    note: structured summary of one cleaned newsletter e-mail (M3 first bulk workload)
+  summary:
+    min_tier: L0
+    verifiers: [recall_questions]
+    escalate_to: C1
+  research:
+    min_tier: C2
+    verifiers: [citations_present_and_checked]
+    escalate_to: null
+    note: C1 preferred once switched on
+  chat_turn:
+    min_tier: L0
+    verifiers: []
+    escalate_to: C2
+# Model rows live in config/models.yaml (moved 11 September 2026).

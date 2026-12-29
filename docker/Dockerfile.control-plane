@@ -1,0 +1,24 @@
+# Control plane: the orchestrator package plus a Prefect process worker, on the Compose network.
+# Self-built image (exempt from tag pinning per the drive standards); the Python base is pinned.
+FROM python:3.12.11-slim
+# Docker CLI and Compose plugin for the compose_config verifier (validation is client-side; no socket is mounted).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gnupg git \
+ && install -m 0755 -d /etc/apt/keyrings \
+ && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+ && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \
+ && apt-get update && apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin \
+ && rm -rf /var/lib/apt/lists/*
+# The subscription CLIs for the C2 tier (Node from Debian; the CLIs from npm, pinned): Claude Code (`claude -p`) and
+# Codex (`codex exec`, OpenAI on a ChatGPT subscription). Their credentials are mounted from the owner's profiles at run
+# time (~/.claude and ~/.codex); nothing is baked into the image.
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm && rm -rf /var/lib/apt/lists/* \
+ && npm install -g @anthropic-ai/claude-code@2.1.269 @openai/codex@0.154.0 && npm cache clean --force
+WORKDIR /app
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+# The project is bind-mounted at /app at run time (code, config, runs); nothing else is copied.
+# The service runs as the host user (compose `user:`), so files it writes into the bind-mounted project stay editable
+# on the host. HOME is a world-writable directory baked into the image; the personal Claude profile is mounted into it.
+RUN mkdir -p /home/lfo/.prefect /home/lfo/.cache && chmod -R 0777 /home/lfo
+ENV PYTHONUNBUFFERED=1 HOME=/home/lfo PREFECT_API_URL=http://prefect-server:4200/api LFO_GATEWAY_URL=http://litellm:4000 POSTGRES_HOST=postgres POSTGRES_HOST_PORT=5432
+CMD ["prefect", "worker", "start", "--pool", "local", "--type", "process"]

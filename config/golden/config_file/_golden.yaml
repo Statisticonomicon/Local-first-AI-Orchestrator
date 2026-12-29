@@ -1,0 +1,6 @@
+# Golden set for Docker Compose service definitions (synthetic requests). Score: the compose_config check, which
+# validates the YAML with `docker compose config`; it proves a valid service, not that it matches every word of the request.
+template: quicktask_v0
+score: verifiers
+data_class: cloud_allowed
+input_kind: text

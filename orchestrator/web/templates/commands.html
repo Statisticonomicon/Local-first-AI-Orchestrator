@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% from "_controls.html" import switch, radio, dropdown, slider, number %}{% block title %}Commands{% endblock %}
+{% block body %}
+<section class="card">
+<p>Every <code>lfo</code> command, with a control for each of its arguments. <strong>Run</strong> sends the command to the host runner, which checks it again and runs it as <code>./lfo …</code>; its output appears under it as it runs, and in the header from every screen.</p>
+<p class="legend">Before it runs: <span class="badge read">read</span> nothing · <span class="badge change">change</span> a confirmation · <span class="badge spend">spend</span> a confirmation with today's and this month's spend against the caps · <span class="badge destroy">writes .env</span> / <span class="badge destroy">destroy</span> the name typed. <span class="badge host">host</span> runs in the host's environment (it needs the Docker CLI or writes outside the project); the rest run inside the control-plane container. A few commands are controlled from another screen, or not from the page at all; each says why.</p>
+<p class="groupnav">{% for g, forms in groups %}<a href="#grp-{{ loop.index }}">{{ g }}</a>{% endfor %}</p>
+</section>
+{% for g, forms in groups %}
+<section class="card" id="grp-{{ loop.index }}"><h2>{{ g }}</h2>
+{% for f in forms %}
+<div class="cmd {% if f.page != 'run' %}exempt{% endif %} {% if focus == f.id %}focus{% endif %}" id="cmd-{{ f.id }}" data-command-entry="{{ f.id }}">
+  <div class="head"><span class="usage">lfo {{ f.usage }}</span>
+    <span class="badge {{ f.effect }}" title="{{ f.effect_legend }}">{{ f.effect|replace('writes_env', 'writes .env') }}</span>
+    {% if f.runs_on == 'host' %}<span class="badge host">host</span>{% endif %}
+    {% if f.lock %}<span class="badge" title="only one command holding this lock runs at a time">one {{ f.lock }} command at a time</span>{% endif %}
+  </div>
+  <p class="legend">{{ f.help }}. {{ f.effect_legend|capitalize }}. Takes effect: {{ f.takes_effect }}.</p>
+  {% if f.page == 'none' %}
+    <p class="legend">Not run from this page: {{ f.reason }}.</p>
+  {% elif f.screen %}
+    <p class="legend">Controlled on the <a href="{{ url_for(f.screen) }}">{{ f.screen|replace('_page', '')|replace('_', ' ')|capitalize }} screen</a>: {{ f.reason }}.</p>
+  {% else %}
+  <form class="cmd-form" data-command="{{ f.id }}" data-path="{{ f.path }}" data-help="{{ f.help }}" data-takes-effect="{{ f.takes_effect }}" data-confirmation="{{ f.confirmation }}"
+        {% if f.typed and f.typed.arg %}data-typed-arg="{{ f.typed.arg }}"{% elif f.typed %}data-typed-word="{{ f.typed.word }}"{% endif %}>
+    {% if f.args %}<div class="args">
+    {% for a in f.args %}
+      <div class="field" data-arg="{{ a.name }}" data-kind="{{ a.kind }}">
+        <div class="label"><code>{{ a.flag or a.name|upper }}</code> {% if a.required %}<span class="badge">required</span>{% endif %}<p class="legend">{{ a.legend }}{% if a.bounds %} ({{ a.bounds }}){% endif %}{% if a.ref and not a.options %}: none exist yet{% endif %}</p></div>
+        <div class="control">
+        {% if a.kind == 'switch' %}{{ switch(a.name, false) }}
+        {% elif a.kind == 'radio' %}{{ radio(a.name, a.options, none, false, not a.required) }}
+        {% elif a.kind == 'dropdown' %}{{ dropdown(a.name, a.options, none, not a.options, not a.required) }}
+        {% elif a.kind == 'chips' %}<span class="chips">{% for o in a.options %}<label><input type="checkbox" name="{{ a.name }}" value="{{ o }}"><span>{{ o }}</span></label>{% else %}<span class="muted">none exist yet</span>{% endfor %}</span>
+        {% elif a.kind == 'slider' %}{{ slider(a.name, a, none) }}
+        {% elif a.kind == 'number' %}{{ number(a.name, a, none) }}
+        {% else %}<input name="{{ a.name }}" size="40" {% if a.pattern %}pattern="{{ a.pattern }}"{% endif %} {% if a.required %}required{% endif %}>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    </div>{% endif %}
+    {% for x in f.cli_only %}<p class="legend">Command line only: <code>{{ x.name|upper }}</code>, {{ x.reason }}.</p>{% endfor %}
+    <div class="row"><button class="btn primary" type="submit">Run</button></div>
+    <div class="jobs"></div>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

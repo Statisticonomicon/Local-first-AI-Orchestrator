@@ -1,0 +1,12 @@
+/* Used only when the skins project is not on this machine: plain, readable, no dependencies. */
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f6f4;color:#222}
+.topbar{display:flex;gap:1rem;align-items:center;padding:.6rem 1rem;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
+.topbar .title{font-weight:700}.tabs{display:flex;gap:.3rem;flex-wrap:wrap}.tab{padding:.3rem .6rem;border-radius:6px;text-decoration:none;color:#333}
+.tab.active{background:#223;color:#fff}.container{max-width:1100px;margin:1rem auto;padding:0 1rem}
+.card{background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:1rem;margin-bottom:1rem}
+.btn{padding:.35rem .8rem;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}.btn.primary{background:#234;color:#fff;border-color:#234}
+.badge{display:inline-block;padding:0 .45rem;border-radius:9px;background:#eee;font-size:.8em}.status.ok{color:#176b2c}.status.err{color:#a4161a}
+.muted{color:#777}.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.item{padding:.4rem 0;border-bottom:1px solid #eee}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.3rem .4rem;border-bottom:1px solid #eee;vertical-align:top}
+pre{white-space:pre-wrap;background:#fafafa;border:1px solid #eee;padding:.6rem;border-radius:6px;max-height:28rem;overflow:auto}
+input,select,textarea{font:inherit;padding:.25rem}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:700px){.grid2{grid-template-columns:1fr}}

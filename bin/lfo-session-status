@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# lfo-session-status - Claude Code SessionStart hook: tells a session whether the orchestrator can take delegated work.
+#
+# Usage: bin/lfo-session-status --profile personal|work
+#
+# Prints the hook JSON from orchestrator/session_status.py (standard library only, so the host's python3 runs it
+# with no venv). Read-only: it reads runs/gpu-mode.json, runs/breaker.json and the API's /health, nothing else.
+# Installed into a profile's settings.json by bin/install-claude-integration.sh.
+cd "$(dirname "$(readlink -f "$0")")/.." || exit 0
+exec python3 -m orchestrator.session_status "$@"

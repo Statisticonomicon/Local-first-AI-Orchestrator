@@ -1,0 +1,10 @@
+# Knob study: the answer-length cap of the local newsletter summary (template newsletter_v2 on L0). Too low cuts the
+# JSON off; too high lets a small model ramble past the structure. One knob; held-out items judge the result.
+name: newsletter-output-cap
+task_type: newsletter_summary
+knobs:
+  - {key: template.max_output_tokens, type: int, low: 200, high: 900, step: 50}
+trials: 12
+holdout: 15
+cost_weight: 0.0
+repeats: 1

@@ -1,0 +1,6 @@
+id: adminer
+input: Define one service named adminer using the image adminer:4 publishing port
+  8081 to container port 8080 on 127.0.0.1 and depending on a service named db.
+reference:
+  local-l0-placeholder: "```yaml\nservices:\n  adminer:\n    image: adminer:4\n  \
+    \  ports:\n      - \"8081:8080\"\n    depends_on:\n      - db\n```"

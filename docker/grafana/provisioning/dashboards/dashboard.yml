@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: local-first-orchestrator
+    folder: Local-First Orchestrator
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards

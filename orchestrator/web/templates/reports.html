@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block body %}
+<section class="card"><h2>Weekly reports</h2>
+{% if not files %}<p class="muted">None yet. The Monday timer writes one, or run <code>lfo jobs run weekly-report</code>.</p>{% endif %}
+<div class="row">{% for f in files %}<a class="badge" href="{{ url_for('reports', r=f) }}">{{ f[:-3] }}</a>{% endfor %}</div>
+{% if body %}<pre>{{ body }}</pre>{% endif %}
+</section>
+<section class="card"><h2>What the system learned about cost and time</h2>
+{% if bench %}<p>{{ bench.rows }} past runs. In use: {% for t, m in bench.deployed.items() %}<span class="badge pill">{{ t[4:] }}: {{ m }}</span> {% endfor %}</p>
+<p class="muted">Each candidate predicts a range; lower "pinball" is better, and the range should contain the truth about 80 % of the time. A learned model is used only where it beats the plain table.</p>
+{% for t, res in (bench.targets or {}).items() %}<label>{{ t[4:] }}</label><table><tr><th>Method</th><th>Pinball</th><th>In range</th><th>Range width</th></tr>
+{% for name, sc in res.items() %}<tr><td>{{ name }}</td>{% if sc.pinball is defined %}<td>{{ sc.pinball }}</td><td>{{ '%.0f'|format(sc.coverage * 100) }}%</td><td>{{ sc.width }}</td>{% else %}<td colspan="3">{{ sc.error }}</td>{% endif %}</tr>{% endfor %}</table>{% endfor %}
+{% else %}<p class="muted">Not trained yet: <code>lfo jobs run learn</code> (nightly timer).</p>{% endif %}
+</section>
+{% endblock %}

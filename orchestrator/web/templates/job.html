@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ job_id }}{% endblock %}
+{% block body %}
+<section class="card"><h2>{{ job_id }}</h2>
+<p>{{ status.done }} done, {{ status.failed }} set aside, {{ status.remaining }} left of {{ status.total }}.
+Audit: <span class="badge">{{ audit.posterior.verdict }}</span> {{ audit.posterior.passed }} pass, {{ audit.posterior.failed }} fail;
+the true pass rate is between {{ '%.2f'|format(audit.posterior.lower) }} and {{ '%.2f'|format(audit.posterior.upper) }} (target {{ audit.target }}).</p>
+{% if audit.superseded %}<p class="status err">Superseded: {{ audit.superseded }}</p>{% endif %}
+</section>
+{% if view %}
+<section class="card"><h2>Rate this one</h2>
+<p class="muted">A random item the checks accepted. Is the output right? Your answers settle whether the whole job is good enough, usually within 25 items.</p>
+<div class="grid2">
+  <div><label>Input: {{ view.input_name }}</label><pre>{{ view.input }}</pre></div>
+  <div><label>Output (level {{ view.tier }})</label><pre>{{ view.output }}</pre></div>
+</div>
+<form method="post" action="{{ url_for('rate', job_id=job_id, item_id=view.item_id) }}" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="note" placeholder="what is wrong (optional)" style="flex:1">
+  <button class="btn primary" name="rating" value="pass">Pass</button><button class="btn" name="rating" value="fail">Fail</button><button class="btn" name="rating" value="skip">Skip</button>
+  {% if view.task_id %}<a class="btn" href="{{ url_for('task', task_id=view.task_id, job=job_id, item=view.item_id) }}">Correct it</a>{% endif %}
+</form>
+</section>
+{% elif audit.posterior.verdict != 'continue' %}
+<section class="card"><p>The audit has decided: <strong>{{ audit.posterior.verdict }}</strong>. No more ratings needed.</p></section>
+{% endif %}
+<section class="card"><h2>Set aside for you ({{ review|length }})</h2>
+<p class="muted">These failed a check and were not delivered. Open one to see why and to correct it.</p>
+{% for it in review %}<div class="item"><a href="{{ url_for('task', task_id=it.task_id, job=job_id, item=it.item_id) }}">{{ it.item_id }}</a>
+<small class="muted">{% for v in it.verdicts if not v.passed %}{{ v.name }}: {{ v.reason }}{% if not loop.last %}; {% endif %}{% endfor %}</small></div>{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Topics{% endblock %}
+{% block body %}
+<section class="card"><h2>Topics you pinned</h2>
+{% if not files %}<p class="muted">None yet. In the chat, press <em>Pin topic</em> under a reply to save a handover for a finished topic.</p>{% endif %}
+{% for f in files %}<div class="item"><a href="{{ url_for('topic', slug=f) }}">{{ f }}</a></div>{% endfor %}
+{% if index %}<label>Index</label><pre>{{ index }}</pre>{% endif %}
+</section>
+{% endblock %}

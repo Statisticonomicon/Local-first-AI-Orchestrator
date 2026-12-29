@@ -1,0 +1,79 @@
+{% extends "base.html" %}{% block title %}Status{% endblock %}
+{% block body %}
+<section class="card" id="lamps-state">
+<p>The states of the system as lit buttons: a lit lamp is on. Click one to change that state; you are asked first, and what it runs shows below and in the header. The page checks for changes every 15 seconds.</p>
+{% if not runner_seen %}<p class="status err">The host runner has never run on this machine, so these buttons will wait. On the host: <code>./install.sh --timers</code> (installs <code>lfo-host-runner.path</code>).</p>{% endif %}
+</section>
+<div id="status-jobs"></div>
+
+<section class="card"><h2>GPU mode</h2>
+{% set g = lamps.gpu %}
+<p class="legend">Who holds the graphics cards. {% if g.since %}Current since {{ g.since|when }}{% if g.set_by %} ({{ g.set_by }}){% endif %}.{% endif %}{% if g.paused_tiers %} Local tiers paused: {{ g.paused_tiers|join(', ') }}.{% endif %}</p>
+{% if g.error %}<p class="status err">{{ g.error }}</p>{% endif %}
+<div class="lamps">
+{% for m in g.modes %}
+  <button type="button" class="lit {% if m.on %}on{% endif %} {% if g.switching %}busy{% endif %}" {% if m.on or not m.available or g.switching %}disabled{% endif %}
+    data-command="{{ m.command }}" data-confirmation="confirm" data-title="Switch the GPUs to {{ m.mode }}?" data-legend="{{ m.legend }}. Takes effect: {{ m.takes_effect }}." data-busy-text="switching to {{ m.mode }}…"
+    title="{{ m.legend }}{% if not m.available %} (this machine's hardware profile declares no {{ m.mode }} mode){% endif %}">
+    <span class="lamp"></span><span class="label">{{ m.mode }}</span></button>
+{% endfor %}
+{% if g.switching %}<span class="badge warn">{{ g.switching.label }}: {{ g.switching.state }}…</span>{% endif %}
+</div>
+<p class="legend">normal: the local engine (vLLM) serves the orchestrator · library: Ollama loads pulled and home-made models; returns to normal by itself when idle · training: the cards are free for a training run; never returns by itself.</p>
+</section>
+
+<div class="grid2">
+<section class="card"><h2>Circuit breaker</h2>
+{% set b = lamps.breaker %}
+<button type="button" class="lit alarm {% if b.on %}on{% endif %} {% if b.busy %}busy{% endif %}" {% if not b.on or b.busy %}disabled{% endif %}
+  data-command="breaker-reset" data-confirmation="confirm" data-title="Close the circuit breaker?" data-legend="New tasks run again. The breaker opened for: {{ b.reason or 'no reason recorded' }}." data-ask-arg="reason" data-ask-label="Why is it safe again? (recorded)">
+  <span class="lamp"></span><span class="label">{{ 'open: new tasks refused' if b.on else 'closed' }}</span></button>
+<p class="legend">Lit when it has tripped (control-arm failures or a provider limit) and refuses new tasks. Click to reset, with the reason. {% if b.reason %}Last: {{ b.reason }}{% endif %}</p>
+</section>
+
+<section class="card"><h2>Cloud providers</h2>
+<div class="lamps">
+{% for p in lamps.api_tier %}
+  <button type="button" class="lit {% if p.on %}on{% endif %} {% if p.busy %}busy{% endif %}" {% if p.busy or (not p.on and not p.key_set) %}disabled{% endif %}
+    data-command="{{ 'api-tier-disable' if p.on else 'api-tier-enable' }}" data-values='{"provider": "{{ p.provider }}"}' data-confirmation="{{ 'confirm' if p.on else 'spend' }}"
+    data-title="{{ 'Switch off' if p.on else 'Switch on' }} the {{ p.provider }} API tier?" data-legend="{{ 'Its models become inactive and the gateway is recreated.' if p.on else 'Its models become active, the gateway is recreated and a test call is made; it rolls back if the call fails. Calls cost money within the caps.' }}"
+    title="{% if not p.key_set %}{{ p.key_name }} is empty in .env: create a key at {{ p.where }}{% endif %}">
+    <span class="lamp"></span><span class="label">API tier: {{ p.provider }}</span></button>
+{% endfor %}
+{% set c = lamps.codex %}
+  <button type="button" class="lit {% if c.on %}on{% endif %} {% if c.busy %}busy{% endif %}" {% if c.busy %}disabled{% endif %}
+    data-command="{{ 'codex-disable' if c.on else 'codex-enable' }}" data-confirmation="{{ 'confirm' if c.on else 'spend' }}"
+    data-title="{{ 'Switch off' if c.on else 'Switch on' }} the Codex route?" data-legend="OpenAI models on the ChatGPT subscription through codex exec (needs codex login on the host and in the container).">
+    <span class="lamp"></span><span class="label">Codex</span></button>
+</div>
+<p class="legend">Lit when the provider's models are active. Switching on may spend money, within the day and month caps.{% for p in lamps.api_tier if not p.key_set %} {{ p.provider }}: set {{ p.key_name }} in .env first.{% endfor %}</p>
+</section>
+</div>
+
+<section class="card"><h2>Services</h2>
+{% if lamps.profiles %}
+<p class="legend">A whole Compose profile, lit when every service in it answers. Click an unlit one to start all its services, a lit one to stop them all (type its name). The GPU engines' profiles are switched by the GPU mode above.</p>
+<div class="lamps">
+{% for p in lamps.profiles %}
+  <button type="button" class="lit {% if p.on %}on{% endif %} {% if p.busy %}busy{% endif %}" {% if p.busy %}disabled{% endif %}
+    data-command="{{ p.command }}" data-values='{"profile": "{{ p.profile }}"}' data-confirmation="confirm" {% if p.on %}data-typed="{{ p.profile }}"{% endif %}
+    data-title="{{ 'Stop' if p.on else 'Start' }} the {{ p.profile }} profile ({{ p.total }} services)?" data-legend="{{ p.legend }}. Services: {{ p.services|join(', ') }}.">
+    <span class="lamp"></span><span class="label">profile {{ p.profile }}</span></button>
+  <span class="legend">{{ p.answering }} of {{ p.total }} answer{% if p.partial %} · partly running: start completes it{% endif %}{% if p.busy %} · {{ p.busy }}…{% endif %} · {{ p.legend }}</span>
+{% endfor %}
+</div>
+{% endif %}
+<p class="legend">Each Compose service, lit when it answers. Click a lit one to stop it (type its name), an unlit one to start it. The engines are held by the GPU mode above. A dashed lamp cannot be asked from here.</p>
+<div class="lampgrid">
+{% for s in lamps.services %}
+<div class="lampcell">
+  <button type="button" class="lit {% if s.on %}on{% endif %} {% if s.on is none %}unknown{% endif %} {% if s.busy %}busy{% endif %}" {% if s.gpu_held or s.busy %}disabled{% endif %}
+    data-command="{{ 'stack-stop' if s.on else 'stack-start' }}" data-values='{"service": "{{ s.service }}"}' data-confirmation="confirm" {% if s.on %}data-typed="{{ s.service }}"{% endif %}
+    data-title="{{ 'Stop' if s.on else 'Start' }} {{ s.service }}?" data-legend="{{ s.purpose }}.{% if s.on and s.critical %} Stopping it: {{ s.critical }}.{% endif %}{% if s.profiles %} Compose profile {{ s.profiles|join(', ') }}.{% endif %}">
+    <span class="lamp"></span><span class="label">{{ s.service }}</span></button>
+  <span class="legend">{{ s.purpose }}{% if s.profiles %} · profile {{ s.profiles|join(', ') }}{% endif %}{% if s.gpu_held %} · held by the GPU mode{% endif %}{% if s.busy %} · {{ s.busy }}…{% endif %}</span>
+</div>
+{% endfor %}
+</div>
+</section>
+{% endblock %}

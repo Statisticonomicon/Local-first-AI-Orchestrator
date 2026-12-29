@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Actions{% endblock %}
+{% block body %}
+<section class="card"><h2>Commands started from the page</h2>
+<p class="legend">Each ran through the host runner as <code>./lfo …</code>. The newest first; the last 300 are kept. {% if runner_seen %}The host runner last ran at {{ runner_seen|when }}.{% else %}<span class="status err">The host runner has never run on this machine: on the host, <code>./install.sh --timers</code>.</span>{% endif %}</p>
+<table><tr><th></th><th>Command</th><th>State</th><th>Requested</th><th>By</th></tr>
+{% for j in jobs %}<tr><td><span class="lampdot {{ j.state }}"></span></td><td><a href="{{ url_for('action_page', job_id=j.id) }}"><code>{{ j.label }}</code></a></td>
+<td>{{ j.state }}{% if j.exit_code is not none %} (exit {{ j.exit_code }}){% endif %}{% if j.rejected %}: {{ j.rejected }}{% endif %}</td><td><small>{{ j.requested_at|when }}</small></td><td><small>{{ j.requested_by }}</small></td></tr>
+{% else %}<tr><td colspan="5" class="muted">None yet. The Commands and Status screens start them.</td></tr>{% endfor %}
+</table></section>
+{% endblock %}

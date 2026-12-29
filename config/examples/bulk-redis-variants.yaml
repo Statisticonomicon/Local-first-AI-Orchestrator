@@ -1,0 +1,18 @@
+# A bulk job: six Compose services through the config_file template, checkpointed per item.
+job_id: redis-variants-demo
+version: v0
+base:
+  task_type: config_file
+  template_id: quicktask_v0
+  data_class: local_only
+  value_class: useful
+  objective: {primary: min_cost}
+  lane: batch
+  overrides: {tier: local}
+items:
+  - {id: redis, content: "Define one service named redis using image redis:7 with restart unless-stopped."}
+  - {id: postgres, content: "Define one service named db using image postgres:16 with an environment variable POSTGRES_PASSWORD set to example and restart unless-stopped."}
+  - {id: nginx, content: "Define one service named web using image nginx:1.27 publishing host port 8080 to container port 80."}
+  - {id: valkey, content: "Define one service named cache using image valkey/valkey:8 with restart always."}
+  - {id: minio, content: "Define one service named minio using image minio/minio with the command server /data and restart unless-stopped."}
+  - {id: grafana, content: "Define one service named grafana using image grafana/grafana:11.3.0 publishing host port 3004 to container port 3000."}

@@ -1,0 +1,6 @@
+[Unit]
+Description=lfo-weekly-report: KPIs for the last seven days, proposed routing-table changes, and the tool adviser
+[Service]
+Type=oneshot
+ExecStart=@ROOT@/bin/lfo-nightly-job.sh weekly-report
+ExecStartPost=@ROOT@/bin/lfo-nightly-job.sh advise

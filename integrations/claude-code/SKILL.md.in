@@ -1,0 +1,90 @@
+---
+name: local-first-orchestrator
+description: Delegate narrow, checkable work (summaries, extraction, rewrites, bulk transforms over many files, OCR, Docker Compose config files) to the Local-First Orchestrator at @LFO_ROOT@, which runs it on a local model first under spend caps, verifies the shape and records cost. Use whenever such work comes up in any session, when the user says to use the orchestrator, or when the session-start line says it is UP. Covers when not to delegate, the data-class rules (the work profile is local_only only), the exact ./lfo commands, and reading results.
+---
+
+# Delegating work to the Local-First Orchestrator
+
+Installed by `bin/install-claude-integration.sh` from `integrations/claude-code/SKILL.md.in`; edit the template in the
+orchestrator repository and re-run the installer, never this copy.
+
+The orchestrator lives at `@LFO_ROOT@`. It plans each task across tiers (L-1 tools, L0 a small local model, C2
+Claude Code), runs the cheapest plan that fits, checks the output, resamples or escalates once, and records every
+attempt. The owner's standing rule: sessions use it for work it can take, and say what was delegated and what was not.
+
+## 1. Before delegating
+
+- **Inside a container (the file `/.dockerenv` exists), never use this skill.** The Claude Code that runs in a
+  container here is the orchestrator's own cloud tier, working on a task the orchestrator gave it: do that task.
+- Read the session-start line "Local-First Orchestrator: UP|DOWN". If it is missing, check:
+  `curl -s -m 2 http://127.0.0.1:4100/health` (expected `{"status": "ok", ...}`).
+- **DOWN:** do the work in the session, tell the user it was not delegated because the stack is down. **Never start
+  the stack, switch GPU modes, reset the breaker or run `./lfo setup` unless the user asks.**
+- **Breaker TRIPPED or a GPU mode other than normal:** local tasks are refused or wait; do the work in the session
+  and say why.
+
+## 2. What to delegate, and what not
+
+Delegate: summarising or extracting from files, rewriting text to a fixed shape, one prompt applied to many similar
+files (a bulk job), handwriting OCR, a Docker Compose service definition.
+
+Do not delegate: design or reasoning the user relies on, edits to the repository you are working in, anything that
+needs this conversation's context, anything with secrets, and anything so small that writing the TaskSpec costs more
+than doing it. The local model is small (1.5 B parameters on the development machine): expect shape, not insight.
+
+## 3. Data class: the one rule that must not bend
+
+| Profile | Allowed data classes |
+|---|---|
+| personal (`~/.claude`) | `local_only` by default. `cloud_allowed` only when the user has said this material may go to the cloud. Never `--approve`, `#ultracode`, or a cloud tier override without the user's word. |
+| work (the session-start line says "work profile") | **`local_only` only.** Never `cloud_allowed`, `cloud_after_approval`, `#cloud`, `overrides.tier: cloud`, `opus` or `fable`. The orchestrator's cloud tier runs Claude Code on the owner's personal account, so work material would cross accounts. |
+
+Outputs and traces are written under `@LFO_ROOT@/runs/`, on the personal machine and in its nightly backup. In the
+work profile, delegate only material that may be stored there.
+
+## 4. One task
+
+1. Write a TaskSpec under `@LFO_ROOT@/runs/claude-code/` (not tracked by git), for example `runs/claude-code/<short-name>.yaml`:
+   ```yaml
+   task_type: summary            # summary, config_file, newsletter_summary, handwriting_line_ocr, chat_turn, ...
+   template_id: quicktask_v0     # quicktask_v0 for plain prompts; chat_v0; newsletter_v2; ocr_line_v1
+   inputs:
+     - {kind: file, path: docs/notes.md}          # relative to @LFO_ROOT@, or absolute
+     - {kind: text, content: "Summarise the file above in three bullet points."}
+   data_class: local_only
+   value_class: throwaway        # throwaway forces the cheapest plan; useful, important, critical
+   lane: interactive
+   overrides: {tier: local}      # keep it on the local model; omit to allow escalation within the data class
+   ```
+   Task types are in `config/capability-matrix.yaml`, templates in `config/templates.yaml`.
+2. **Where the input files are decides how to run it.** `./lfo` runs inside the control-plane container, which sees
+   only `@LFO_ROOT@` and the tools root. For a file anywhere else, run on the host with `LFO_ON_HOST=1`. A missing
+   input is refused with `ValueError: input not found: <path>`; never work around that by pasting the file into a
+   `text` input you did not mean to send.
+   ```
+   cd @LFO_ROOT@ && ./lfo explain runs/claude-code/<name>.yaml             # optional: the plan and why
+   cd @LFO_ROOT@ && ./lfo run runs/claude-code/<name>.yaml                 # files inside the project or tools root
+   cd @LFO_ROOT@ && LFO_ON_HOST=1 ./lfo run runs/claude-code/<name>.yaml   # files anywhere else on this machine
+   ```
+   Expected: an EXPLAIN block, `attempt L0:...: PASS in N s ... cost ...`, then `RESULT: verified` or `RESULT: NOT verified`.
+   The task id is on the first line (`EXPLAIN task <id>`).
+3. Read `@LFO_ROOT@/runs/<task id>/output.txt`; the envelope (tier, model, cost, tokens, checks) is `runs/<task id>/result.json`.
+4. **Judge the output yourself before using it.** `verified` means the template's checks passed (for `quicktask_v0`
+   only `nonempty`); it does not mean correct. If it is wrong, do the work in the session and tell the user.
+
+## 5. Many items (bulk)
+
+```
+cd @LFO_ROOT@
+./lfo make-bulk-job /path/to/folder --job-id <id> --task-type summary --template quicktask_v0 --data-class local_only --tier local --pattern '*.txt' --limit 5
+./lfo submit-bulk runs/bulk-jobs/<id>.yaml        # queued in the batch lane; add N to run only the first N
+./lfo bulk-status <id>                            # processed, done, failed, eta
+```
+Start with `--limit 5` and read those outputs (each record in `runs/bulk/<id>/items/` names its `output` file), then
+build the job again without `--limit` and submit it: finished items are skipped. The same container rule
+applies: a folder outside the project and tools root needs `LFO_ON_HOST=1 ./lfo bulk-run runs/bulk-jobs/<id>.yaml`.
+
+## 6. Report
+
+Tell the user, in one or two lines: what was delegated (task or job id), the tier and cost from `result.json`,
+whether you used the output or redid the work, and what you did in the session instead and why.

@@ -1,0 +1,6 @@
+id: busybox-once
+input: Define one service named job using the image busybox:1.36 running the command
+  echo hello with restart set to no.
+reference:
+  local-l0-placeholder: "```yaml\njob:\n  image: busybox:1.36\n  command: [\"echo\"\
+    , \"hello\"]\n  restart: no\n```"

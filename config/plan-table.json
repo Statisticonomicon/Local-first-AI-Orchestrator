@@ -1,0 +1,42 @@
+{
+ "chat_turn|small|min_cost|local_only": {
+  "est_cost": 8.68137859635883e-05,
+  "plan_id": "L0:local-l0-placeholder:k1",
+  "verified": true
+ },
+ "config_file|small|max_accuracy|cloud_allowed": {
+  "est_cost": 0.2,
+  "plan_id": "C2:claude-code-fable:k1",
+  "verified": true
+ },
+ "config_file|small|min_cost|local_only": {
+  "est_cost": 0.00011164104441801709,
+  "plan_id": "L0:local-l0-placeholder:k1",
+  "verified": true
+ },
+ "ebook_narration|small|min_cost|local_only": {
+  "est_cost": 0.0004513888888888889,
+  "plan_id": "L-1:tool:audiobook-from-ebook:k1",
+  "verified": true
+ },
+ "handwriting_line_ocr|small|min_cost|cloud_allowed": {
+  "est_cost": 0.5075,
+  "plan_id": "C2:claude-code-opus:k1",
+  "verified": true
+ },
+ "newsletter_summary|large|min_cost|cloud_allowed": {
+  "est_cost": 0.0005273072338766523,
+  "plan_id": "L0:local-l0-placeholder:k1",
+  "verified": true
+ },
+ "newsletter_summary|small|min_cost|cloud_allowed": {
+  "est_cost": 0.0005446938739882576,
+  "plan_id": "L0:local-l0-placeholder:k1",
+  "verified": true
+ },
+ "summary|small|min_cost|local_only": {
+  "est_cost": 0.0002708333333333334,
+  "plan_id": "L0:local-l0-placeholder:k1",
+  "verified": true
+ }
+}

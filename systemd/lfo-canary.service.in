@@ -1,0 +1,5 @@
+[Unit]
+Description=lfo-canary: re-run the golden items per tier and diff against references
+[Service]
+Type=oneshot
+ExecStart=@ROOT@/bin/lfo-nightly-job.sh canary

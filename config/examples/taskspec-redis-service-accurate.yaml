@@ -1,0 +1,9 @@
+# Same task, but cloud-allowed with the accuracy objective: the planner ranks the frontier agent (Claude Code) first.
+task_type: config_file
+template_id: quicktask_v0
+inputs:
+  - {kind: text, content: "Define one service named redis using the image redis:7, with a named volume redis-data mounted at /data, and restart policy unless-stopped. Include the top-level volumes: section for redis-data."}
+data_class: cloud_allowed
+value_class: useful
+objective: {primary: max_accuracy}
+lane: interactive

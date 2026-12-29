@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% from "_controls.html" import switch, radio, dropdown, slider, number %}{% block title %}Settings{% endblock %}
+{% block body %}
+<section class="card">
+<p>Every setting the system has, grouped by the part it belongs to, each with the control its value calls for. A change is checked and saved at once into <code>config/settings.yaml</code> (comments in the file are kept). The legend under each says what it does, its unit and bounds, and when a change takes effect.</p>
+<p class="legend"><span class="badge">changed</span> differs from the default (Reset puts the default back) · <span class="badge warn">restart</span> takes effect when the services that read it start again · <em>.env</em> settings and secrets are machine settings, shown here and edited in the orchestrator's <code>.env</code> file; secrets show only whether they are set. Other configuration lives in files: the model registry <code>config/models.yaml</code> (API tier and Codex switch statuses on the Status screen), tools <code>config/tools.yaml</code> (pin on the Commands screen), reminders <code>config/reminders.yaml</code>, task types <code>config/capability-matrix.yaml</code>, machines <code>config/hardware-profiles/</code>.</p>
+<p class="groupnav">{% for component in groups %}<a href="#g-{{ loop.index }}">{{ component }}</a>{% endfor %}</p>
+</section>
+{% for component, rows in groups.items() %}
+<section class="card" id="g-{{ loop.index }}"><h2>{{ component }}</h2>
+{% for c in rows %}
+<div class="field" id="{{ c.key }}" data-setting="{{ c.key }}" data-kind="{{ c.kind }}">
+  <div class="label"><code>{{ c.key }}</code>
+    {% if c.restart %}<span class="badge warn">restart</span>{% endif %}
+    {% if c.env_name %}<span class="badge">.env: {{ c.env_name }}</span>{% endif %}
+    <span class="badge changed" {% if not c.changed %}hidden{% endif %}>changed</span>
+    <p class="legend">{{ c.legend }}</p>
+    <p class="legend">{% if c.unit %}Unit: {{ c.unit }}. {% endif %}{% if c.bounds %}Bounds: {{ c.bounds }}. {% endif %}{% if c.kind != 'secret' %}Default: <code>{{ c.default if c.default != '' else '(empty)' }}</code>. {% endif %}Takes effect: {{ c.takes_effect }}.</p>
+  </div>
+  <div class="control">
+  {% if c.kind == 'secret' %}
+    <span class="row"><span class="lampdot {{ 'done' if c.set else '' }}"></span> {{ 'set' if c.set else 'not set' }} <small class="muted">in .env as {{ c.env_name }}; the value is never shown</small></span>
+  {% elif not c.editable %}
+    {% if c.kind == 'switch' %}{{ switch('value', c.value, true) }}{% elif c.kind == 'radio' %}{{ radio('value', c.options, c.value, true) }}{% elif c.kind == 'dropdown' %}{{ dropdown('value', c.options, c.value, true) }}{% elif c.kind == 'slider' %}{{ slider('value', c, c.value, true) }}{% elif c.kind == 'number' %}{{ number('value', c, c.value, true) }}{% else %}<input name="value" value="{{ c.value if c.value is not none else '' }}" disabled>{% endif %}
+    <small class="muted">read-only here: edit {{ c.env_name }} in .env</small>
+  {% else %}
+    <form class="setting row" method="post" action="{{ url_for('settings_set', key=c.key) }}" data-key="{{ c.key }}" data-kind="{{ c.kind }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if c.kind == 'switch' %}{{ switch('value', c.value) }}
+    {% elif c.kind == 'radio' %}{{ radio('value', c.options, c.value) }}
+    {% elif c.kind == 'dropdown' %}{{ dropdown('value', c.options, c.value) }}
+    {% elif c.kind == 'slider' %}{{ slider('value', c, c.value) }}
+    {% elif c.kind == 'number' %}{{ number('value', c, c.value) }}{% if c.unit %} <small>{{ c.unit }}</small>{% endif %}
+    {% else %}<input name="value" value="{{ c.value if c.value is not none else '' }}" size="34">{% endif %}
+    <noscript><button class="btn">Save</button></noscript>
+    </form>
+    <span class="row"><span class="saved"></span><button type="button" class="btn reset" data-url="{{ url_for('settings_reset', key=c.key) }}" {% if not c.changed %}hidden{% endif %}>Reset to default</button></span>
+    {% if c.env_override %}<small class="status err">overridden by the environment variable LFO_{{ c.key|upper|replace('.', '_') }}: the file value is not used while it is set</small>{% endif %}
+    <small class="muted">from {{ c.origin }}</small>
+  {% endif %}
+  </div>
+</div>
+{% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

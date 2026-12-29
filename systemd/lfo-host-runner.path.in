@@ -1,0 +1,9 @@
+[Unit]
+Description=lfo-host-runner: start the dispatcher when the web page leaves a request in runs/host-queue
+
+[Path]
+DirectoryNotEmpty=@ROOT@/runs/host-queue
+MakeDirectory=yes
+
+[Install]
+WantedBy=default.target

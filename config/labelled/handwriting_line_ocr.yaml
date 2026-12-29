@@ -1,0 +1,111 @@
+# Labelled OCR outputs: the twenty IAM-line ground truths (correct) and injected defects (letters shuffled inside words,
+# empty, half a line plus garbage). Calibrates dictionary_rate on real 1960s English rather than on newsletter prose.
+items:
+- id: gt-000
+  correct: true
+  output: assuredness " Bella Bella Marie " ( Parlophone ) , a lively song that changes tempo mid-way .
+- id: defect-garble-000
+  correct: false
+  output: cgnsaeh aBlel , imwy-da naoopePrlh ( llyvei laelB ahtt " etmop ) " enrsaeussds . gsno reiaM a
+- id: gt-001
+  correct: true
+  output: I don't think he will storm the charts with this one , but it 's a good start .
+- id: defect-garble-001
+  correct: false
+  output: the oogd but 's strta he rmtso it rsacht shit iwll I otd'n one , a tiwh . nikht
+- id: gt-002
+  correct: true
+  output: CHRIS CHARLES , 39 , who lives in Stockton-on-Tees , is an accountant .
+- id: defect-garble-002
+  correct: false
+  output: ', , CHSERLA . who nacnuattoc 39 ielsv in SRHCI is , sneektontToc-oS- an'
+- id: gt-003
+  correct: true
+  output: Become a success with a disc and hey presto ! You 're a star ... . Rolly sings with
+- id: defect-garble-003
+  correct: false
+  output: '! . iwht hey and ueccsss ngiss csid srat ... a You hwit stpreo a eBocme a ''re ollyR'
+- id: gt-004
+  correct: true
+  output: Tolch , as he is known in Tin Pan Alley , likes songs with a month in the title . He wrote
+- id: defect-garble-004
+  correct: false
+  output: he . He in Pan mothn , in lksie tihw , Tin Alley eittl oTclh is the wkonn as etwor a onsgs
+- id: gt-005
+  correct: true
+  output: '" My September Love , " the big David Whitfield hit of 1956 .'
+- id: defect-garble-005
+  correct: false
+  output: of 5619 the , hit pbStmreee htiiWdelf vLoe . " big My " Diadv
+- id: gt-006
+  correct: true
+  output: He is also a director of a couple of garages . And he finds time as well to be a lyric
+- id: defect-garble-006
+  correct: false
+  output: idroctre loas And a seragag of tiem pculeo be He to is as lycir a a . he lwel nifsd of
+- id: gt-007
+  correct: true
+  output: writer . He writes with Tolchard Evans , composer of " Lady of Spain " and other big hits .
+- id: defect-garble-007
+  correct: false
+  output: of iwetrr and He big teorh of , ydaL risewt thsi Sapni " wtih " svanE . . roempcso ahloTrcd
+- id: gt-008
+  correct: true
+  output: The numbers include " Scotland the Brave , " " Men of Harlech , "
+- id: defect-empty-008
+  correct: false
+  output: ''
+- id: gt-009
+  correct: true
+  output: Fay Compton stars in " No Hiding Place " (I T V , 9.35 p.m. ) .
+- id: defect-empty-009
+  correct: false
+  output: ''
+- id: gt-010
+  correct: true
+  output: She plays the possessive mother of a man whose hobby revolves
+- id: defect-empty-010
+  correct: false
+  output: ''
+- id: gt-011
+  correct: true
+  output: round a doll's house .
+- id: defect-empty-011
+  correct: false
+  output: ''
+- id: gt-012
+  correct: true
+  output: THREE people will be hypnotised in tonight's " Lifeline "
+- id: defect-half-012
+  correct: false
+  output: THREE people will be hypnoti xqzv brrk plom wxxt gghh kkjj
+- id: gt-013
+  correct: true
+  output: ( B B C , 10.15 ) .
+- id: defect-half-013
+  correct: false
+  output: ( B B C , xqzv brrk plom wxxt gghh kkjj
+- id: gt-014
+  correct: true
+  output: '" McNamara''s Band , " " Greensleeves " and " English Rose . "'
+- id: defect-half-014
+  correct: false
+  output: '" McNamara''s Band , " " Greens xqzv brrk plom wxxt gghh kkjj'
+- id: gt-015
+  correct: true
+  output: of Rhodesia and Nyasaland ( 10.30 p.m. ) .
+- id: defect-half-015
+  correct: false
+  output: of Rhodesia and Nyasa xqzv brrk plom wxxt gghh kkjj
+- id: gt-016
+  correct: true
+  output: They will be asked to comment on the design of everyday articles
+- id: gt-017
+  correct: true
+  output: playwright Arnold Wesker . " Instead , Muggeridge's appointment
+- id: gt-018
+  correct: true
+  output: such as a chair and a motor-car . The idea is to see what happens when
+- id: gt-019
+  correct: true
+  output: will be with Sir Roy Welensky the Premier of the Federation

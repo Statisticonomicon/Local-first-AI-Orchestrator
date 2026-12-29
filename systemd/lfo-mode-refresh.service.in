@@ -1,0 +1,5 @@
+[Unit]
+Description=lfo-mode-refresh: re-apply the Prefect lane limits for the current scheduler mode (day or night)
+[Service]
+Type=oneshot
+ExecStart=@ROOT@/bin/lfo-nightly-job.sh mode-refresh

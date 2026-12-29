@@ -1,0 +1,21 @@
+{
+  "title": "GPU (M0)",
+  "uid": "lfo-gpu",
+  "schemaVersion": 39,
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "15s",
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "GPU utilisation %", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "nvidia_smi_utilization_gpu_ratio * 100", "legendFormat": "gpu {{index}}"}]},
+    {"id": 2, "type": "timeseries", "title": "VRAM used (MiB)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "nvidia_smi_memory_used_bytes / 1048576", "legendFormat": "gpu {{index}}"}]},
+    {"id": 3, "type": "timeseries", "title": "Temperature and power", "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "nvidia_smi_temperature_gpu", "legendFormat": "temp C gpu {{index}}"}, {"expr": "nvidia_smi_power_draw_watts", "legendFormat": "power W gpu {{index}}"}]},
+    {"id": 4, "type": "timeseries", "title": "vLLM prefix-cache hit ratio", "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "rate(vllm:prefix_cache_hits_total[5m]) / rate(vllm:prefix_cache_queries_total[5m])", "legendFormat": "hit ratio"}]}
+  ]
+}

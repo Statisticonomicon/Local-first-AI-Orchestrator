@@ -1,0 +1,55 @@
+# Decompositions (BR-02): how one task is split into parts that run on different tiers. Each part is a step:
+#   kind: code   a deterministic operation in this process (the no-model tier); ops: select_section, passthrough
+#   kind: model  a TaskSpec run through the normal cascade (plan, verify, resample, escalate); `cloud: never` pins it local
+# Inputs: [{ref: task}] is the task's own inputs; [{ref: <step id>}] is a previous step's output. The last step's output
+# is the task's output. Written by the template author today; `jobs run decompose-propose TASK_TYPE` asks the frontier
+# model to draft one for review (design time, once per workload, never per item).
+version: 0
+decompositions:
+  newsletter_summary:
+    description: >
+      Per source (by the header's source line), cut the e-mail down to the part worth summarising deterministically (the intro and the headline list are what led the small
+      model astray, and the whole e-mail exceeds its window), then summarise only that section on the local model;
+      the cloud is reached only through the summary step's own escalation.
+    steps:
+      - id: story
+        kind: code
+        op: select_section
+        inputs: [{ref: task}]
+        params:
+          keep_header_lines: 3
+          max_chars: 7000
+          by_source:
+            # a lead-story newsletter: the first emoji-led heading after the headline list, to the next section marker
+            "The Neuron":
+              mode: heading
+              list_end: ["^…and a whole lot more", "^\\.\\.\\.and a whole lot more", "^Hey: Want to reach", "^Psst", "^P\\.S", "^Advertise in"]
+              heading: "^[^\\x00-\\x7F\\s]{1,3} ?\\S.{4,}$"
+              heading_exclude: ["^🎓", "^🍪", "^📰 Around", "^🧩", "^🎧", "^🌟 Sunday", "^FROM OUR PARTNERS"]
+              section_end: ["^FROM OUR PARTNERS", "^🎓", "^🍪 Treats", "^📰 Around the Horn", "^A Cat.s Commentary", "^🧩", "^🌟 Sunday", "^🎧"]
+            # the lead stories sit between the date line and the numbered must-reads list
+            "The Download from MIT Technology Review":
+              mode: range
+              start: ["^By .+ • \\d{1,2}[./]\\d{1,2}[./]\\d{2,4}$", "^\\d{1,2}\\.\\d{1,2}\\.\\d{2}$"]
+              include_start: false
+              end: ["^The must-reads", "^Quote of the day", "^We can still have nice things"]
+            # one essay: from the greeting to the link sections
+            "The Algorithm from MIT Technology Review":
+              mode: range
+              start: ["^Welcome (back )?to The Algorithm", "^By .+ • \\d"]
+              end: ["^Deeper Learning", "^Bits and Bytes", "^SUBSCRIBE FOR", "^Top image credit"]
+            # Andrew Ng's letter
+            "The Batch @ DeepLearning.AI":
+              mode: range
+              start: ["^Dear friends"]
+              end: ["^News$"]
+            # link roundups: no main story; the whole issue, trimmed of the subscription footer
+            "Weekend Reads from MIT Technology Review": {mode: whole, end: ["^SUBSCRIBE FOR"]}
+            "Deep Learning Weekly": {mode: whole, end: ["^Subscribe$", "^Libraries & Code"]}
+            default: {mode: whole}
+      - id: summary
+        kind: model
+        task_type: newsletter_summary
+        # no template_id: the task's own template applies (a job's --template chooses v1 or v2)
+        inputs: [{ref: story}]
+        cloud: allowed

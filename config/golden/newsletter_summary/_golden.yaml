@@ -1,0 +1,10 @@
+# Golden set for newsletter summaries: 50 of the cleaned newsletter e-mails (owner's saved folders; may go online),
+# sampled by a hash of the file name across the six sources. Each goes through the task type's code steps first, so
+# the model sees the section it sees in production. Score: the template's checks (shape, a title found in the input,
+# links found in the input); they prove shape, not truth, so a bake-off here ranks formatting reliability.
+template: newsletter_v2
+score: verifiers
+data_class: cloud_allowed
+input_kind: text
+prepare: decomposition
+source: {path: "{project:newsletter-extract}/data/clean", pattern: "**/*.txt", limit: 50}   # the newsletter-extract project, whatever its folder's stage prefix

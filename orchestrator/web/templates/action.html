@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Action{% endblock %}
+{% block body %}
+<section class="card"><h2><code>{{ job.label }}</code></h2>
+<p class="legend">Requested {{ job.requested_at|when }} by {{ job.requested_by }}{% if job.started %}; started {{ job.started|when }} as the unit <code>{{ job.unit }}</code>{% endif %}{% if job.finished %}; finished {{ job.finished|when }}{% endif %}. <a href="{{ url_for('actions_page') }}">All actions</a></p>
+<div data-action-panel data-job='{{ job|tojson }}'></div>
+</section>
+{% endblock %}

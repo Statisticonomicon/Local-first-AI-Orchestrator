@@ -1,0 +1,5 @@
+[Unit]
+Description=lfo-learn: benchmark the cost, time and output-length predictors on plan_trace and deploy one only where it beats the percentile table
+[Service]
+Type=oneshot
+ExecStart=@ROOT@/bin/lfo-nightly-job.sh learn

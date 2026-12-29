@@ -1,0 +1,6 @@
+id: redis-service
+input: Define one service named redis using the image redis:7 with a named volume
+  redis-data mounted at /data and a restart policy of unless-stopped.
+reference:
+  local-l0-placeholder: "```yaml\nredis:\n  image: redis:7\n  volumes:\n    - ./redis-data:/data\n\
+    \  restart: unless-stopped\n```"

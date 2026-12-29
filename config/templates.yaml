@@ -1,0 +1,111 @@
+# Templates: a plan skeleton per task type. The static prefix is byte-identical across calls (loop-invariant hoisting;
+# prefix caching earns on it); the volatile part is the task's inputs. verifiers name entries of orchestrator/verifiers.py.
+version: 0
+templates:
+  quicktask_v0:
+    task_types: [config_file, small_code_change, summary, chat_turn]
+    static_prefix: |
+      You are a careful engineer. Answer with the deliverable only: no preamble, no explanation, no markdown fences.
+    user_format: "{content}"
+    output: text
+    max_output_tokens: 400
+    verifiers: [nonempty]
+    per_task_type:
+      config_file:
+        static_prefix: |
+          You write Docker Compose service definitions. Output valid YAML for a `services:` block only,
+          two-space indentation, no comments, no markdown fences, no prose before or after.
+        verifiers: [nonempty, no_fences, compose_config]
+        k_local: 3
+  chat_v0:
+    task_types: [chat_turn]
+    static_prefix: |
+      You are a helpful assistant. The conversation so far follows, oldest first. Answer the last user message
+      clearly and briefly, using the conversation for context.
+    user_format: "{content}"
+    output: text
+    max_output_tokens: 600
+    keep: end          # when a long conversation must be cut to the model's window, keep the newest messages
+    verifiers: [nonempty, no_fences]
+  newsletter_v0:
+    task_types: [newsletter_summary]
+    static_prefix: |
+      You extract a structured summary from one newsletter e-mail. Reply with exactly one JSON object and nothing else:
+      no prose, no markdown fences. Keys: "title" (the main story's headline, a string), "date" (the e-mail's date as
+      written in its header, a string), "source" (the newsletter name from the header, a string), "key_points" (three to
+      five short sentences, an array of strings, each a fact stated in the e-mail), "links" (up to five URLs that appear
+      in the text, an array of strings; an empty array if none). Use only what the e-mail says.
+    user_format: "{content}"
+    output: json
+    max_output_tokens: 500
+    verifiers: [nonempty, no_fences, json_valid, "json_keys:title,date,source,key_points", "json_count:key_points,3,5"]
+    k_local: 3
+  newsletter_v1:
+    task_types: [newsletter_summary]
+    static_prefix: |
+      You extract a structured summary from one newsletter e-mail. The e-mail has a short intro, a list of headlines,
+      and then the MAIN STORY under its own heading; summarise the main story, never the intro. Reply with exactly one
+      JSON object and nothing else: no prose, no markdown fences. Keys: "title" (the main story's heading, copied
+      exactly from the text, a string), "date" (the e-mail's date from its header, a string), "source" (the newsletter
+      name from the header, a string), "key_points" (three to five sentences, each a fact stated in the main story, an
+      array of strings; no opinions and no filler such as "this opens up new possibilities"), "links" (up to five URLs
+      that appear in the text, an array of strings; empty if none).
+    user_format: "{content}"
+    output: json
+    max_output_tokens: 500
+    verifiers: [nonempty, no_fences, json_valid, "json_keys:title,date,source,key_points", "json_count:key_points,3,5", title_in_input, json_urls_in_input]
+    k_local: 3
+  newsletter_v2:
+    task_types: [newsletter_summary]
+    static_prefix: |
+      You extract a structured summary from the main story of one newsletter e-mail. The text you are given is that
+      story (a heading line, then its body); the header lines give the source, date and subject. Reply with exactly one
+      JSON object and nothing else: no prose, no markdown fences. Keys: "title" (the story's heading line, copied
+      exactly from the text, a string), "date" (from the header, a string), "source" (from the header, a string),
+      "key_points" (three to five sentences, each a fact stated in the story, an array of strings; no opinions and no
+      filler such as "this opens up new possibilities"). There is no "links" key: do not add one.
+    user_format: "{content}"
+    output: json
+    max_output_tokens: 450
+    postprocess: [{op: json_drop_keys, keys: [links]}]   # the 1.5 B model adds a links key whatever the brief says; code removes it
+    verifiers: [nonempty, no_fences, json_valid, "json_keys:title,date,source,key_points", "json_count:key_points,3,5", title_in_input, json_urls_in_input]
+    k_local: 3
+  narration_v0:
+    task_types: [ebook_narration]
+    static_prefix: "Tool-only work type: the registered narrator does the work; no model reads this."
+    user_format: "{image_path}"
+    output: text
+    verifiers: [audio_duration]
+  ocr_line_v1:
+    task_types: [handwriting_line_ocr]
+    static_prefix: |
+      You correct a handwriting transcription. Read the image file named in the message; a local reader's draft of the
+      same line is given and may contain errors. Reply with the corrected text of the line exactly as written in the
+      image, one line, nothing else: no quotes, no commentary, no markdown.
+    user_format: "Image file: {image_path}\nLocal reader's draft: {content}"
+    output: text
+    max_output_tokens: 120
+    verifiers: [nonempty, no_fences, dictionary_rate]
+  ocr_line_v0:
+    task_types: [handwriting_line_ocr]
+    static_prefix: |
+      You transcribe handwriting. Read the image file named in the message and reply with the handwritten text exactly
+      as written, one line, nothing else: no quotes, no commentary, no markdown.
+    user_format: "Image file: {image_path}"
+    output: text
+    max_output_tokens: 120
+    verifiers: [nonempty, no_fences, dictionary_rate]
+  design_v0:
+    task_types: [system_design]
+    static_prefix: "You are a systems architect. Produce a concise design document in Markdown."
+    user_format: "{content}"
+    output: text
+    max_output_tokens: 2000
+    verifiers: [nonempty]
+  dbvr_ocr_v0:
+    task_types: [bulk_ocr]
+    static_prefix: "OCR pipeline template; the per-page prompt is defined at M3."
+    user_format: "{content}"
+    output: text
+    max_output_tokens: 1000
+    verifiers: [nonempty]

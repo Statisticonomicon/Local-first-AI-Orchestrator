@@ -1,0 +1,6 @@
+id: whoami
+input: Define one service named whoami using the image traefik/whoami:v1.10 with a
+  restart policy of always.
+reference:
+  local-l0-placeholder: "```yaml\n  whoami:\n    image: traefik/whoami:v1.10\n   \
+    \ restart: always\n```"

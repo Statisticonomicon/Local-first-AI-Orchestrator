@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="cupertino">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% if session.get('user') %}<meta name="csrf" content="{{ csrf }}">{% endif %}
+<title>{% block title %}Orchestrator{% endblock %}</title>
+{% if has_skins %}
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('lfo-skin')||'cupertino')}catch(e){}</script>
+<link rel="stylesheet" href="/skins/fonts.css"><link rel="stylesheet" href="/skins/tokens.css">
+<link rel="stylesheet" href="/skins/components.css"><link rel="stylesheet" href="/skins/flourishes.css">
+{% else %}<link rel="stylesheet" href="{{ url_for('static', filename='fallback.css') }}">{% endif %}
+<style>table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.3rem .45rem;vertical-align:top}pre{white-space:pre-wrap;max-height:30rem;overflow:auto}
+.num{width:6.5rem}.wide{width:100%}.pill{white-space:nowrap}</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='controls.css') }}">
+</head>
+<body>
+{% if session.get('user') %}
+<header class="topbar">
+  <span class="title">Orchestrator</span><span class="subtitle">{{ now }}</span>
+  <nav class="tabs">
+    {% for ep, label in [('home','Home'),('status_page','Status'),('commands_page','Commands'),('jobs','Jobs'),('approvals','Approvals'),('settings_page','Settings'),('models_page','Models'),('tools_page','Tools'),('reports','Reports'),('topics','Topics')] %}
+    <a class="tab {% if request.endpoint == ep or (ep == 'jobs' and request.endpoint in ('actions_page', 'action_page')) %}active{% endif %}" href="{{ url_for(ep) }}">{{ label }}</a>{% endfor %}
+  </nav>
+  <a id="top-job" class="top-job" hidden href="{{ url_for('actions_page') }}"></a>
+  {% if has_skins %}<select id="skin-select" aria-label="skin"></select>{% endif %}
+  <form method="post" action="{{ url_for('logout') }}" style="margin-left:auto"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn logout">Log out</button></form>
+</header>
+{% endif %}
+<main class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<p class="status {{ cat }}">{{ m }}</p>{% endfor %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+{% if session.get('user') %}<script src="{{ url_for('static', filename='controls.js') }}"></script>
+<noscript><p class="status err">This page needs JavaScript for its switches, commands and lamps; the settings forms still work without it.</p></noscript>{% endif %}
+{% if has_skins and session.get('user') %}
+<script src="/skins/skin-switcher.js"></script>
+<script>Skins.init({manifest:'/skins/skins.json',picker:'#skin-select',storageKey:'lfo-skin'})</script>
+{% endif %}
+</body></html>

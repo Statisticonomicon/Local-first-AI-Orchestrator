@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Tools{% endblock %}
+{% block body %}
+<section class="card"><h2>Your tools</h2>
+<p class="muted">Separate projects on the drive, used in place. A tool is used for real work only when it is active, has a contract and its pinned version still matches (<code>lfo tools pin ID</code>).</p>
+<table><tr><th>Tool</th><th>Status</th><th>Usable</th><th>Work types</th><th>Note</th></tr>
+{% for r in rows %}<tr><td><code>{{ r.tool.id }}</code><br><small class="muted">{{ r.check.path or 'folder not found' }}</small></td><td><span class="badge">{{ r.tool.status }}</span></td>
+<td>{% if r.check.routable %}<span class="badge status ok">yes</span>{% else %}<span class="muted">no</span>{% if r.check.problems %}<br><small>{{ r.check.problems|join('; ') }}</small>{% endif %}{% endif %}</td>
+<td>{{ r.tool.task_types|join(', ') }}</td><td><small>{{ r.tool.note or '' }}</small></td></tr>{% endfor %}
+</table></section>
+<section class="card"><h2>The adviser suggests</h2>
+<p class="muted">Kinds of work that models are doing and a tool could take over: because a known specialist exists, or because the savings over <code>advisor.horizon_days</code> exceed <code>advisor.build_cost</code>. Nothing is built without you.</p>
+{% for s in suggestions %}<div class="item"><div class="t">{{ s.task_type }}</div><div class="sub">{{ s.why }}{% if s.calls_per_day %}; {{ s.calls_per_day }} calls a day at {{ s.model_cost_per_call }} each{% endif %}{% if s.specialists %}; candidates: {{ s.specialists|map(attribute='name')|join(', ') }}{% endif %}</div></div>
+{% else %}<p class="muted">No suggestions.</p>{% endfor %}
+</section>
+{% endblock %}

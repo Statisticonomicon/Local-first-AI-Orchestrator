@@ -1,0 +1,20 @@
+{# Controls by kind (owner's rules, 14 September 2026). `c` is a control from orchestrator/web/controls.py. #}
+{% macro switch(name, checked, disabled=false) -%}
+<span class="switchline"><label class="switch" title="click, or drag the knob right (on) or left (off)"><input type="checkbox" name="{{ name }}" {% if checked %}checked{% endif %} {% if disabled %}disabled{% endif %}><span class="track"></span><span class="knob"></span></label><span class="state">{{ 'on' if checked else 'off' }}</span></span>
+{%- endmacro %}
+
+{% macro radio(name, options, value, disabled=false, optional=false) -%}
+<span class="segments" role="radiogroup">{% if optional %}<label><input type="radio" name="{{ name }}" value="" {% if value in (none, '') %}checked{% endif %} {% if disabled %}disabled{% endif %}><span>default</span></label>{% endif %}{% for o in options %}<label><input type="radio" name="{{ name }}" value="{{ o }}" {% if o == value %}checked{% endif %} {% if disabled %}disabled{% endif %}><span>{{ o if o != '' else '(none)' }}</span></label>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro dropdown(name, options, value, disabled=false, optional=false) -%}
+<select name="{{ name }}" {% if disabled %}disabled{% endif %}>{% if optional %}<option value="">(default)</option>{% endif %}{% for o in options %}<option value="{{ o }}" {% if o == value %}selected{% endif %}>{{ o if o != '' else '(none)' }}</option>{% endfor %}</select>
+{%- endmacro %}
+
+{% macro slider(name, c, value, disabled=false) -%}
+<span class="slider"><span class="bound">{{ c.min }}</span><input type="range" min="{{ c.min }}" max="{{ c.max }}" step="{{ c.step }}" value="{{ value if value is not none else c.min }}" {% if disabled %}disabled{% endif %} aria-label="{{ c.key or c.name }}"><span class="bound">{{ c.max }}</span><input class="num" type="number" name="{{ name }}" min="{{ c.min }}" max="{{ c.max }}" step="{{ c.step }}" value="{{ value if value is not none else '' }}" {% if disabled %}disabled{% endif %}></span>
+{%- endmacro %}
+
+{% macro number(name, c, value, disabled=false) -%}
+<input class="num" type="number" name="{{ name }}" {% if c.min is not none %}min="{{ c.min }}"{% endif %} {% if c.max is not none %}max="{{ c.max }}"{% endif %} step="{{ c.step }}" value="{{ value if value is not none else '' }}" {% if disabled %}disabled{% endif %}>
+{%- endmacro %}

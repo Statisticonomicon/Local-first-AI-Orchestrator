@@ -1,0 +1,8 @@
+id: mariadb
+input: Define one service named mariadb using the image mariadb:11 with MARIADB_ROOT_PASSWORD
+  set to example and a healthcheck running healthcheck.sh --connect every 30 seconds.
+reference:
+  local-l0-placeholder: "```yaml\nservices:\n  mariadb:\n    image: mariadb:11\n \
+    \   environment:\n      - MARIADB_ROOT_PASSWORD=example\n    healthcheck:\n  \
+    \    test: [\"CMD\", \"bash\", \"-c\", \"healthcheck.sh --connect\"]\n      interval:\
+    \ 30s\n      timeout: 5s\n      retries: 3\n```"

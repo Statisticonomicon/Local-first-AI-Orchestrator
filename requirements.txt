@@ -1,0 +1,13 @@
+# Runtime and test dependencies for the M0 control-plane code. Pinned to majors
+# whose behaviour matters; recreate with: install.sh (creates .venv and installs).
+pydantic>=2.7,<3
+PyYAML>=6.0,<7
+pytest>=8.0,<9
+prefect>=3.0,<4
+psycopg[binary]>=3.1,<4
+flask>=3.1,<4
+waitress>=3,<4
+scikit-learn>=1.5,<2
+tzdata>=2024.1
+gepa==0.1.4
+optuna==5.0.0

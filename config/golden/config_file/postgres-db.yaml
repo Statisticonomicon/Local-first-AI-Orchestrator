@@ -1,0 +1,6 @@
+id: postgres-db
+input: Define one service named db using the image postgres:16 with the environment
+  variable POSTGRES_PASSWORD set to example and a named volume pgdata mounted at /var/lib/postgresql/data.
+reference:
+  local-l0-placeholder: "```yaml\ndb:\n  image: postgres:16\n  environment:\n    POSTGRES_PASSWORD:\
+    \ example\n  volumes:\n    - ./pgdata:/var/lib/postgresql/data\n```"

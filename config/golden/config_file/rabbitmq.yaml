@@ -1,0 +1,6 @@
+id: rabbitmq
+input: Define one service named broker using the image rabbitmq:3-management publishing
+  ports 5672 and 15672 on 127.0.0.1.
+reference:
+  local-l0-placeholder: "```yaml\nbroker:\n  image: rabbitmq:3-management\n  ports:\n\
+    \    - \"5672:5672\"\n    - \"15672:15672\"\n  deploy:\n    mode: global\n```"

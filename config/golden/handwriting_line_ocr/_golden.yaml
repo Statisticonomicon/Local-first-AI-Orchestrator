@@ -1,0 +1,7 @@
+# Golden set for handwritten line OCR: 50 IAM lines downloaded into runs/datasets/iam-line (public research data),
+# each image with its transcription beside it. Score: 1 minus the character error rate, so it measures truth.
+template: ocr_line_v0
+score: cer
+data_class: cloud_allowed
+input_kind: image
+source: {path: runs/datasets/iam-line, pattern: "*.jpg", expected_suffix: ".txt", limit: 50}
